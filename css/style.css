@@ -39,7 +39,7 @@ body {
     padding: 28px 16px 56px;
 }
 
-/* Encabezado: logo + placa de metal oxidado con remaches */
+/* Encabezado: logos a ambos lados del banner metálico */
 .encabezado {
     max-width: 1040px;
     margin: 0 auto 28px;
@@ -50,76 +50,46 @@ body {
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
     text-align: center;
 }
 
+.encabezado-fila {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    width: 100%;
+}
+
 .logo-tienda {
-    width: 112px;
-    height: 112px;
+    width: 110px;
+    height: 110px;
+    flex-shrink: 0;
     object-fit: contain;
     border-radius: 50%;
     border: 4px solid #1b1917;
     outline: 2px solid #d5c7a9;
     background-color: #161412;
-    padding: 3px;
+    padding: 4px;
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65);
 }
 
-.encabezado-textos {
+.encabezado h1 {
+    margin: 0;
+    line-height: 0;
+    flex: 0 1 740px;
+    min-width: 0;
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
+    justify-content: center;
 }
 
-.encabezado h1 {
-    position: relative;
-    display: inline-block;
-    font-size: clamp(1.5rem, 3.2vw, 2.35rem);
-    font-weight: 800;
-    letter-spacing: 0.5px;
-    padding: 14px 38px;
-    color: #e6d7be;
-    text-shadow:
-        0 2px 0 #1f1712,
-        2px 3px 6px rgba(0, 0, 0, 0.85);
-    border: 2px solid #3c2b20;
-    border-radius: 4px;
-    background-color: #5e5955;
-    background-image:
-        /* Remaches metálicos en las 4 esquinas */
-        radial-gradient(circle at 14px 14px, #c4b5a2 0px, #4e3b2e 3.5px, #1d1510 5px, transparent 6px),
-        radial-gradient(circle at calc(100% - 14px) 14px, #c4b5a2 0px, #4e3b2e 3.5px, #1d1510 5px, transparent 6px),
-        radial-gradient(circle at 14px calc(100% - 14px), #c4b5a2 0px, #4e3b2e 3.5px, #1d1510 5px, transparent 6px),
-        radial-gradient(circle at calc(100% - 14px) calc(100% - 14px), #c4b5a2 0px, #4e3b2e 3.5px, #1d1510 5px, transparent 6px),
-        /* Manchas de óxido */
-        radial-gradient(ellipse at 8% 35%, rgba(128, 54, 22, 0.88) 0%, transparent 45%),
-        radial-gradient(ellipse at 32% 85%, rgba(112, 46, 18, 0.85) 0%, transparent 42%),
-        radial-gradient(ellipse at 65% 20%, rgba(138, 62, 24, 0.78) 0%, transparent 46%),
-        radial-gradient(ellipse at 88% 75%, rgba(105, 42, 16, 0.9) 0%, transparent 48%),
-        /* Rayas de acero cepillado */
-        repeating-linear-gradient(
-            92deg,
-            rgba(255, 255, 255, 0.05) 0px,
-            rgba(255, 255, 255, 0.05) 1px,
-            transparent 1px,
-            transparent 4px
-        ),
-        /* Base de metal gastado */
-        linear-gradient(
-            180deg,
-            #8d8b88 0%,
-            #6c6864 25%,
-            #534e4a 55%,
-            #706a65 80%,
-            #423b36 100%
-        );
-    box-shadow:
-        0 10px 24px rgba(0, 0, 0, 0.65),
-        inset 0 1px 2px rgba(255, 245, 230, 0.35),
-        inset 0 -3px 8px rgba(38, 18, 8, 0.65);
+.banner-titulo-img {
+    width: 100%;
+    max-width: 740px;
+    height: auto;
+    display: block;
+    filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.78));
 }
 
 .encabezado p {
@@ -190,7 +160,7 @@ body {
         inset 0 0 28px rgba(84, 62, 34, 0.22);
 }
 
-/* Variación de papel entre bloques como en el diseño grunge */
+/* Variación de papel entre bloques */
 .tarjeta-seccion:nth-of-type(2) {
     background-color: #dfd0b3;
 }
@@ -643,4 +613,17 @@ button:disabled {
 
 .oculto {
     display: none;
+}
+
+/* Ajuste responsive para encabezado en pantallas chicas */
+@media (max-width: 680px) {
+    .encabezado-fila {
+        gap: 10px;
+    }
+
+    .logo-tienda {
+        width: 68px;
+        height: 68px;
+        border-width: 3px;
+    }
 }
