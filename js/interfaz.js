@@ -51,6 +51,14 @@ function mostrarFeedbackEnDom(elementoFeedback, texto, tipo) {
     elementoFeedback.className = `feedback feedback-${tipo}`;
 }
 
+function actualizarEstadoPanelEmpleados(panelEmpleados, botonModoEmpleado, modoEmpleadoActivo) {
+    panelEmpleados.classList.toggle("oculto", !modoEmpleadoActivo);
+    botonModoEmpleado.textContent = modoEmpleadoActivo
+        ? "Ocultar panel de empleados"
+        : "Activar modo empleado";
+    botonModoEmpleado.className = modoEmpleadoActivo ? "btn-secundario" : "btn-peligro";
+}
+
 function renderizarHistorial(contenedorLista, listaRegistros) {
     if (listaRegistros.length === 0) {
         contenedorLista.innerHTML = `<li class="mensaje-vacio">Todavía no hay compras ni movimientos registrados.</li>`;
@@ -92,7 +100,7 @@ function renderizarEstadisticas(contenedorEstadisticas, listaObjetos, listaCarri
     `;
 }
 
-function renderizarCatalogo(contenedorCatalogo, listaObjetos, alAgregar, alEliminar) {
+function renderizarCatalogo(contenedorCatalogo, listaObjetos, modoEmpleadoActivo, alAgregar, alEliminar) {
     contenedorCatalogo.innerHTML = "";
 
     if (listaObjetos.length === 0) {
@@ -104,6 +112,9 @@ function renderizarCatalogo(contenedorCatalogo, listaObjetos, alAgregar, alElimi
         const claseEstado = obtenerClaseEstado(estadoStock);
         const atributoDeshabilitado = stock === 0 ? "disabled" : "";
         const rutaImagen = imagen || obtenerImagenPorCategoria(categoria, nombre);
+        const botonEliminarHtml = modoEmpleadoActivo
+            ? `<button type="button" class="btn-peligro btn-eliminar" data-id="${id}">Eliminar</button>`
+            : "";
 
         return `
             <article class="tarjeta-instrumento">
@@ -122,9 +133,7 @@ function renderizarCatalogo(contenedorCatalogo, listaObjetos, alAgregar, alElimi
                     <button type="button" class="btn-primario btn-agregar-carrito" data-id="${id}" ${atributoDeshabilitado}>
                         + Carrito
                     </button>
-                    <button type="button" class="btn-peligro btn-eliminar" data-id="${id}">
-                        Eliminar
-                    </button>
+                    ${botonEliminarHtml}
                 </div>
             </article>
         `;

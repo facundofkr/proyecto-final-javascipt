@@ -4,20 +4,13 @@ let carritoCompras = [];
 let historialInstrumentos = [];
 let proximoId = 1;
 let descuentoActivo = 0;
+let modoEmpleadoActivo = false;
 
 // Selección de elementos del DOM
 const bannerPromo = document.getElementById("banner-promo");
 const tituloPromo = document.getElementById("titulo-promo");
 const textoPromo = document.getElementById("texto-promo");
 const btnCerrarPromo = document.getElementById("btn-cerrar-promo");
-const formularioInstrumento = document.getElementById("formulario-instrumento");
-const inputNombre = document.querySelector("#input-nombre");
-const selectCategoria = document.querySelector("#select-categoria");
-const inputPrecio = document.querySelector("#input-precio");
-const inputStock = document.querySelector("#input-stock");
-const mensajeFeedback = document.getElementById("mensaje-feedback");
-const panelEstadisticas = document.getElementById("panel-estadisticas");
-const btnRestablecer = document.getElementById("btn-restablecer");
 const inputBusqueda = document.getElementById("input-busqueda");
 const inputPrecioMaximo = document.getElementById("input-precio-maximo");
 const btnLimpiarFiltros = document.getElementById("btn-limpiar-filtros");
@@ -29,6 +22,16 @@ const inputCupon = document.getElementById("input-cupon");
 const btnAplicarCupon = document.getElementById("btn-aplicar-cupon");
 const btnFinalizarCompra = document.getElementById("btn-finalizar-compra");
 const btnVaciarCarrito = document.getElementById("btn-vaciar-carrito");
+const btnModoEmpleado = document.getElementById("btn-modo-empleado");
+const panelEmpleados = document.getElementById("panel-empleados");
+const formularioInstrumento = document.getElementById("formulario-instrumento");
+const inputNombre = document.querySelector("#input-nombre");
+const selectCategoria = document.querySelector("#select-categoria");
+const inputPrecio = document.querySelector("#input-precio");
+const inputStock = document.querySelector("#input-stock");
+const mensajeFeedback = document.getElementById("mensaje-feedback");
+const panelEstadisticas = document.getElementById("panel-estadisticas");
+const btnRestablecer = document.getElementById("btn-restablecer");
 const listaHistorial = document.getElementById("lista-historial");
 
 // Funciones de estado, historial y actualización de vista
@@ -84,11 +87,13 @@ function obtenerInstrumentosFiltrados() {
 }
 
 function actualizarVista() {
+    actualizarEstadoPanelEmpleados(panelEmpleados, btnModoEmpleado, modoEmpleadoActivo);
     renderizarEstadisticas(panelEstadisticas, catalogoInstrumentos, carritoCompras);
     renderizarHistorial(listaHistorial, historialInstrumentos);
     renderizarCatalogo(
         contenedorInstrumentos,
         obtenerInstrumentosFiltrados(),
+        modoEmpleadoActivo,
         agregarAlCarrito,
         eliminarInstrumento
     );
@@ -100,6 +105,17 @@ function actualizarVista() {
         agregarAlCarrito,
         quitarDelCarrito
     );
+}
+
+function alternarModoEmpleado() {
+    modoEmpleadoActivo = !modoEmpleadoActivo;
+    actualizarVista();
+
+    const mensaje = modoEmpleadoActivo
+        ? "Modo empleado activado: panel de gestión habilitado"
+        : "Modo empleado desactivado";
+
+    mostrarToast(mensaje, "info");
 }
 
 // Inicialización asíncrona con Fetch API y manejo de errores
@@ -433,7 +449,13 @@ function manejarFiltroTeclado() {
     const filtrados = obtenerInstrumentosFiltrados();
     const hayResultados = filtrados.some((instrumento) => instrumento.id > 0);
 
-    renderizarCatalogo(contenedorInstrumentos, filtrados, agregarAlCarrito, eliminarInstrumento);
+    renderizarCatalogo(
+        contenedorInstrumentos,
+        filtrados,
+        modoEmpleadoActivo,
+        agregarAlCarrito,
+        eliminarInstrumento
+    );
 
     if (inputBusqueda.value.trim() === "" && inputPrecioMaximo.value.trim() === "") {
         mostrarFeedback(`Mostrando todos los instrumentos (${catalogoInstrumentos.length}).`, "info");
@@ -447,7 +469,13 @@ function manejarFiltroTeclado() {
 function limpiarFiltros() {
     inputBusqueda.value = "";
     inputPrecioMaximo.value = "";
-    renderizarCatalogo(contenedorInstrumentos, catalogoInstrumentos, agregarAlCarrito, eliminarInstrumento);
+    renderizarCatalogo(
+        contenedorInstrumentos,
+        catalogoInstrumentos,
+        modoEmpleadoActivo,
+        agregarAlCarrito,
+        eliminarInstrumento
+    );
     mostrarFeedback(`Filtros limpiados. Mostrando ${catalogoInstrumentos.length} instrumento(s).`, "info");
 }
 
@@ -455,6 +483,7 @@ function limpiarFiltros() {
 btnCerrarPromo.addEventListener("click", () => {
     bannerPromo.classList.add("oculto");
 });
+btnModoEmpleado.addEventListener("click", alternarModoEmpleado);
 formularioInstrumento.addEventListener("submit", manejarEnvioFormulario);
 inputBusqueda.addEventListener("keyup", manejarFiltroTeclado);
 inputBusqueda.addEventListener("keydown", (event) => {

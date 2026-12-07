@@ -160,24 +160,24 @@ body {
         inset 0 0 28px rgba(84, 62, 34, 0.22);
 }
 
-/* Variación de papel entre bloques */
-.tarjeta-seccion:nth-of-type(2) {
-    background-color: #dfd0b3;
-}
-
-.tarjeta-seccion:nth-of-type(3) {
-    background-color: var(--papel-kraft);
-}
-
-.tarjeta-seccion:nth-of-type(4) {
+/* Variación de papel por sección */
+.seccion-catalogo {
     background-color: #e4ded3;
 }
 
-.tarjeta-seccion:nth-of-type(5) {
+.seccion-carrito {
     background-color: var(--papel-diario);
 }
 
-.tarjeta-seccion:nth-of-type(6) {
+.seccion-formulario {
+    background-color: #dfd0b3;
+}
+
+.seccion-resumen {
+    background-color: var(--papel-kraft);
+}
+
+.seccion-historial {
     background-color: #e2dcd0;
 }
 
@@ -197,7 +197,8 @@ body {
     pointer-events: none;
 }
 
-.tarjeta-seccion:nth-of-type(even)::before {
+.seccion-catalogo::before,
+.seccion-resumen::before {
     right: auto;
     left: 38px;
     transform: rotate(-4deg);
@@ -209,6 +210,58 @@ body {
     color: var(--texto-principal);
     margin-bottom: 16px;
     letter-spacing: -0.2px;
+}
+
+/* Zona exclusiva de empleados */
+.zona-empleados {
+    background-color: rgba(24, 21, 19, 0.84);
+    border: 2px dashed rgba(169, 68, 56, 0.78);
+    border-top: 5px solid var(--ladrillo);
+    border-radius: 5px;
+    padding: 18px 20px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
+}
+
+.barra-empleados {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+}
+
+.info-empleados {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.etiqueta-empleados {
+    display: inline-block;
+    width: fit-content;
+    background-color: var(--ladrillo);
+    color: #f8f5ec;
+    font-size: 0.76rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.9px;
+    padding: 4px 10px;
+    border-radius: 3px;
+    border: 1px solid rgba(255, 240, 225, 0.25);
+}
+
+.info-empleados p {
+    color: var(--texto-claro);
+    font-size: 0.9rem;
+}
+
+.panel-empleados {
+    margin-top: 22px;
+    padding-top: 20px;
+    border-top: 1px dashed rgba(235, 227, 213, 0.25);
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
 }
 
 /* Formulario e inputs */
@@ -611,6 +664,7 @@ button:disabled {
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
 }
 
+/* Clase utilitaria siempre al final para ocultar cualquier contenedor */
 .oculto {
     display: none;
 }

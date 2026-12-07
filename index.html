@@ -39,67 +39,7 @@
             <button type="button" id="btn-cerrar-promo" class="btn-secundario">Cerrar</button>
         </section>
 
-        <section class="tarjeta-seccion">
-            <h2>Agregar o actualizar instrumento</h2>
-            <form id="formulario-instrumento" class="formulario" novalidate>
-                <div class="campo">
-                    <label for="input-nombre">Nombre del instrumento</label>
-                    <input
-                        type="text"
-                        id="input-nombre"
-                        placeholder="Ej: Batería Acústica o Bajo 5 Cuerdas"
-                        autocomplete="off"
-                    >
-                </div>
-
-                <div class="campo">
-                    <label for="select-categoria">Categoría</label>
-                    <select id="select-categoria">
-                        <option value="1">Batería</option>
-                        <option value="2">Bajo</option>
-                        <option value="3">Guitarra</option>
-                        <option value="4">Violín</option>
-                    </select>
-                </div>
-
-                <div class="campo">
-                    <label for="input-precio">Precio ($)</label>
-                    <input
-                        type="number"
-                        id="input-precio"
-                        min="1"
-                        placeholder="Ej: 450000"
-                    >
-                </div>
-
-                <div class="campo">
-                    <label for="input-stock">Stock</label>
-                    <input
-                        type="number"
-                        id="input-stock"
-                        min="1"
-                        max="100"
-                        placeholder="Ej: 5"
-                    >
-                </div>
-
-                <button type="submit" id="btn-guardar" class="btn-primario">+ Agregar instrumento</button>
-            </form>
-
-            <div id="mensaje-feedback" class="feedback feedback-info">
-                Conectando con la base de datos de instrumentos...
-            </div>
-        </section>
-
-        <section class="tarjeta-seccion">
-            <div class="barra-superior">
-                <h2>Resumen de la tienda</h2>
-                <button type="button" id="btn-restablecer" class="btn-secundario">Restablecer datos</button>
-            </div>
-            <div id="panel-estadisticas" class="grilla-estadisticas"></div>
-        </section>
-
-        <section class="tarjeta-seccion">
+        <section class="tarjeta-seccion seccion-catalogo">
             <div class="barra-superior">
                 <h2>Catálogo de instrumentos</h2>
                 <div class="controles-filtro">
@@ -125,7 +65,7 @@
             <div id="contenedor-instrumentos" class="grilla-instrumentos"></div>
         </section>
 
-        <section class="tarjeta-seccion">
+        <section class="tarjeta-seccion seccion-carrito">
             <div class="barra-superior">
                 <h2>Carrito de compras</h2>
                 <div class="controles-carrito">
@@ -146,9 +86,83 @@
             <div id="resumen-carrito" class="resumen-carrito"></div>
         </section>
 
-        <section class="tarjeta-seccion">
-            <h2>Historial reciente de actividad</h2>
-            <ul id="lista-historial" class="lista-historial"></ul>
+        <section class="zona-empleados">
+            <div class="barra-empleados">
+                <div class="info-empleados">
+                    <span class="etiqueta-empleados">Uso exclusivo Empleados</span>
+                    <p>Gestión de stock, alta/baja de instrumentos, resumen de tienda e historial.</p>
+                </div>
+                <button type="button" id="btn-modo-empleado" class="btn-peligro">
+                    Activar modo empleado
+                </button>
+            </div>
+
+            <div id="panel-empleados" class="panel-empleados oculto">
+                <section class="tarjeta-seccion seccion-formulario">
+                    <h2>Agregar o actualizar instrumento</h2>
+                    <form id="formulario-instrumento" class="formulario" novalidate>
+                        <div class="campo">
+                            <label for="input-nombre">Nombre del instrumento</label>
+                            <input
+                                type="text"
+                                id="input-nombre"
+                                placeholder="Ej: Batería Acústica o Bajo 5 Cuerdas"
+                                autocomplete="off"
+                            >
+                        </div>
+
+                        <div class="campo">
+                            <label for="select-categoria">Categoría</label>
+                            <select id="select-categoria">
+                                <option value="1">Batería</option>
+                                <option value="2">Bajo</option>
+                                <option value="3">Guitarra</option>
+                                <option value="4">Violín</option>
+                            </select>
+                        </div>
+
+                        <div class="campo">
+                            <label for="input-precio">Precio ($)</label>
+                            <input
+                                type="number"
+                                id="input-precio"
+                                min="1"
+                                placeholder="Ej: 450000"
+                            >
+                        </div>
+
+                        <div class="campo">
+                            <label for="input-stock">Stock</label>
+                            <input
+                                type="number"
+                                id="input-stock"
+                                min="1"
+                                max="100"
+                                placeholder="Ej: 5"
+                            >
+                        </div>
+
+                        <button type="submit" id="btn-guardar" class="btn-primario">+ Agregar instrumento</button>
+                    </form>
+
+                    <div id="mensaje-feedback" class="feedback feedback-info">
+                        Conectando con la base de datos de instrumentos...
+                    </div>
+                </section>
+
+                <section class="tarjeta-seccion seccion-resumen">
+                    <div class="barra-superior">
+                        <h2>Resumen de la tienda</h2>
+                        <button type="button" id="btn-restablecer" class="btn-secundario">Restablecer datos</button>
+                    </div>
+                    <div id="panel-estadisticas" class="grilla-estadisticas"></div>
+                </section>
+
+                <section class="tarjeta-seccion seccion-historial">
+                    <h2>Historial reciente de actividad</h2>
+                    <ul id="lista-historial" class="lista-historial"></ul>
+                </section>
+            </div>
         </section>
     </main>
 </body>
