@@ -5,7 +5,7 @@
         "categoria": "Batería",
         "precio": 850000,
         "stock": 4,
-        "imagen": "assets/imags/bateria.jpg"
+        "imagen": "assets/imags/bateria_electronica.jpg"
     },
     {
         "id": 2,
@@ -45,6 +45,6 @@
         "categoria": "Guitarra",
         "precio": 240000,
         "stock": 7,
-        "imagen": "assets/imags/guitarra.jpg"
+        "imagen": "assets/imags/guitarra_criolla.jpg"
     }
 ]

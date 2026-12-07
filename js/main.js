@@ -190,7 +190,7 @@ function manejarEnvioFormulario(event) {
         mostrarToast(`Stock actualizado: ${instrumentoExistente.nombre}`, "exito");
     } else {
         const categoria = obtenerCategoria(opcionCategoria);
-        const imagen = obtenerImagenPorCategoria(categoria);
+        const imagen = obtenerImagenPorCategoria(categoria, nombreInstrumento);
         const nuevoInstrumento = new Instrumento(
             proximoId,
             nombreInstrumento,

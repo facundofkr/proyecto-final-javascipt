@@ -103,7 +103,7 @@ function renderizarCatalogo(contenedorCatalogo, listaObjetos, alAgregar, alElimi
     const tarjetasHtml = listaObjetos.map(({ id, nombre, categoria, precio, stock, imagen, estadoStock }) => {
         const claseEstado = obtenerClaseEstado(estadoStock);
         const atributoDeshabilitado = stock === 0 ? "disabled" : "";
-        const rutaImagen = imagen || obtenerImagenPorCategoria(categoria);
+        const rutaImagen = imagen || obtenerImagenPorCategoria(categoria, nombre);
 
         return `
             <article class="tarjeta-instrumento">

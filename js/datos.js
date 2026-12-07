@@ -16,7 +16,7 @@ class Instrumento {
         this.categoria = categoria;
         this.precio = precio;
         this.stock = stock;
-        this.imagen = imagen || obtenerImagenPorCategoria(categoria);
+        this.imagen = imagen || obtenerImagenPorCategoria(categoria, nombre);
         this.estadoStock = "Sin evaluar";
     }
 
@@ -78,18 +78,25 @@ function obtenerCategoria(opcionCategoria) {
     return categoria;
 }
 
-function obtenerImagenPorCategoria(categoria) {
+function obtenerImagenPorCategoria(categoria, nombre = "") {
+    const nombreNormalizado = nombre.toLowerCase();
     let rutaImagen = "";
 
     switch (categoria) {
         case "Batería":
-            rutaImagen = "assets/imags/bateria.jpg";
+            rutaImagen =
+                nombreNormalizado.includes("electrónica") || nombreNormalizado.includes("electronica")
+                    ? "assets/imags/bateria_electronica.jpg"
+                    : "assets/imags/bateria.jpg";
             break;
         case "Bajo":
             rutaImagen = "assets/imags/bajo.jpg";
             break;
         case "Guitarra":
-            rutaImagen = "assets/imags/guitarra.jpg";
+            rutaImagen =
+                nombreNormalizado.includes("criolla") || nombreNormalizado.includes("clásica") || nombreNormalizado.includes("clasica")
+                    ? "assets/imags/guitarra_criolla.jpg"
+                    : "assets/imags/guitarra.jpg";
             break;
         case "Violín":
             rutaImagen = "assets/imags/violin.jpg";
