@@ -1,0 +1,50 @@
+[
+    {
+        "id": 1,
+        "nombre": "Batería Electrónica Pro",
+        "categoria": "Batería",
+        "precio": 850000,
+        "stock": 4,
+        "imagen": "assets/imags/bateria.jpg"
+    },
+    {
+        "id": 2,
+        "nombre": "Bajo Eléctrico 4 Cuerdas",
+        "categoria": "Bajo",
+        "precio": 420000,
+        "stock": 6,
+        "imagen": "assets/imags/bajo.jpg"
+    },
+    {
+        "id": 3,
+        "nombre": "Guitarra Eléctrica Strat",
+        "categoria": "Guitarra",
+        "precio": 510000,
+        "stock": 3,
+        "imagen": "assets/imags/guitarra.jpg"
+    },
+    {
+        "id": 4,
+        "nombre": "Violín Acústico 4/4",
+        "categoria": "Violín",
+        "precio": 290000,
+        "stock": 5,
+        "imagen": "assets/imags/violin.jpg"
+    },
+    {
+        "id": 5,
+        "nombre": "Batería Acústica 5 Cuerpos",
+        "categoria": "Batería",
+        "precio": 1150000,
+        "stock": 2,
+        "imagen": "assets/imags/bateria.jpg"
+    },
+    {
+        "id": 6,
+        "nombre": "Guitarra Criolla Concierto",
+        "categoria": "Guitarra",
+        "precio": 240000,
+        "stock": 7,
+        "imagen": "assets/imags/guitarra.jpg"
+    }
+]
