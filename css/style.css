@@ -42,7 +42,7 @@ body {
 /* Encabezado: logos a ambos lados del banner metálico */
 .encabezado {
     max-width: 1040px;
-    margin: 0 auto 28px;
+    margin: 0 auto 24px;
 }
 
 .encabezado-marca {
@@ -109,33 +109,138 @@ body {
     gap: 26px;
 }
 
-/* Banner promocional estilo volante vintage */
-.banner-promo {
-    background-color: #e4d2a6;
-    background-image: linear-gradient(135deg, rgba(255, 248, 228, 0.35), rgba(130, 96, 40, 0.16));
-    border: 1px solid rgba(92, 65, 22, 0.55);
-    border-left: 6px solid var(--ocre);
-    border-radius: 3px;
-    padding: 14px 20px;
+/* Nota lateral promocional estilo grunge vintage */
+.nota-promo {
+    position: relative;
+    width: 100%;
+    max-width: 340px;
+    margin: 0 auto;
+    padding: 22px 18px 18px;
+    background-color: #dfc996;
+    background-image:
+        radial-gradient(circle at 18% 20%, rgba(120, 74, 24, 0.2) 0%, transparent 50%),
+        radial-gradient(circle at 86% 85%, rgba(84, 52, 20, 0.24) 0%, transparent 52%),
+        repeating-linear-gradient(
+            0deg,
+            rgba(54, 38, 20, 0.04) 0px,
+            rgba(54, 38, 20, 0.04) 1px,
+            transparent 1px,
+            transparent 5px
+        );
+    border: 2px solid rgba(72, 48, 22, 0.68);
+    border-radius: 2px;
+    color: #21180e;
+    text-align: center;
     display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
+    flex-direction: column;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
+    transform: rotate(-1.5deg);
     box-shadow:
-        0 8px 18px rgba(0, 0, 0, 0.45),
-        inset 0 0 18px rgba(96, 68, 24, 0.15);
+        0 14px 26px rgba(0, 0, 0, 0.62),
+        inset 0 0 24px rgba(88, 58, 22, 0.3);
+    transition: transform 0.2s ease;
+    animation: aparecerNota 0.35s ease-out;
 }
 
-.contenido-promo strong {
-    color: #5c3b09;
+.nota-promo:hover {
+    transform: rotate(0deg) scale(1.02);
+}
+
+/* Cinta de papel pegada arriba sosteniendo la nota */
+.nota-promo::before {
+    content: "";
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    width: 76px;
+    height: 22px;
+    background-color: rgba(219, 204, 166, 0.82);
+    border-left: 1px dashed rgba(92, 74, 48, 0.45);
+    border-right: 1px dashed rgba(92, 74, 48, 0.45);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+    transform: translateX(-50%) rotate(2.5deg);
+    pointer-events: none;
+}
+
+.btn-cerrar-nota {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    line-height: 1;
     font-size: 1rem;
+    font-weight: 800;
+    background-color: rgba(34, 24, 14, 0.16);
+    color: #2e2012;
+    border: 1px solid rgba(54, 38, 20, 0.35);
+    border-radius: 3px;
+    box-shadow: none;
 }
 
-.contenido-promo p {
-    color: #292014;
+.btn-cerrar-nota:hover:not(:disabled) {
+    background-color: var(--ladrillo);
+    color: #f8f5ec;
+    transform: none;
+}
+
+.nota-promo-titulo {
+    display: inline-block;
+    font-size: 1.12rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: #6b2218;
+    border-bottom: 2px solid #6b2218;
+    padding-bottom: 3px;
+}
+
+.nota-promo-contenido {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
     font-size: 0.92rem;
-    margin-top: 2px;
+    color: #241a10;
+}
+
+.nota-linea strong {
+    color: #161008;
+    font-weight: 800;
+}
+
+.nota-cupon {
+    background-color: rgba(34, 26, 18, 0.12);
+    border: 1px dashed rgba(84, 52, 24, 0.55);
+    border-radius: 3px;
+    padding: 5px 8px;
+    font-weight: 700;
+    color: #3a1a12;
+}
+
+.nota-cupon em {
+    font-style: italic;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    color: #7c2218;
+}
+
+.nota-descuento {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #3f311f;
+}
+
+@keyframes aparecerNota {
+    from {
+        opacity: 0;
+        transform: translateY(-10px) rotate(-4deg);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) rotate(-1.5deg);
+    }
 }
 
 /* Secciones estilo hojas de papel envejecido y cartón kraft */
@@ -664,9 +769,33 @@ button:disabled {
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
 }
 
-/* Clase utilitaria siempre al final para ocultar cualquier contenedor */
-.oculto {
-    display: none;
+/* Nota lateral fija a la izquierda en pantallas medianas-grandes */
+@media (min-width: 1360px) and (max-width: 1499px) {
+    .encabezado,
+    .contenedor-principal {
+        max-width: 920px;
+    }
+
+    .nota-promo {
+        position: fixed;
+        top: 320px;
+        left: max(12px, calc((100vw - 920px) / 2 - 210px));
+        width: 194px;
+        margin: 0;
+        z-index: 30;
+    }
+}
+
+/* Nota lateral fija a la izquierda en pantallas anchas */
+@media (min-width: 1500px) {
+    .nota-promo {
+        position: fixed;
+        top: 320px;
+        left: max(16px, calc((100vw - 1040px) / 2 - 232px));
+        width: 212px;
+        margin: 0;
+        z-index: 30;
+    }
 }
 
 /* Ajuste responsive para encabezado en pantallas chicas */
@@ -680,4 +809,9 @@ button:disabled {
         height: 68px;
         border-width: 3px;
     }
+}
+
+/* Clase utilitaria siempre al final para ocultar cualquier contenedor */
+.oculto {
+    display: none;
 }
