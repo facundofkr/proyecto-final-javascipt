@@ -769,6 +769,148 @@ button:disabled {
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
 }
 
+/* Ventanas emergentes SweetAlert2 estilo grunge alternativo (por especificidad, sin !important) */
+body .swal2-container .swal2-popup.modal-grunge {
+    overflow: visible;
+    background-color: #dfd4be;
+    background-image:
+        radial-gradient(circle at 14% 16%, rgba(124, 92, 54, 0.2) 0%, transparent 48%),
+        radial-gradient(circle at 86% 84%, rgba(84, 58, 30, 0.24) 0%, transparent 52%),
+        repeating-linear-gradient(
+            0deg,
+            rgba(54, 40, 24, 0.035) 0px,
+            rgba(54, 40, 24, 0.035) 1px,
+            transparent 1px,
+            transparent 4px
+        );
+    border: 2px solid rgba(58, 44, 30, 0.78);
+    border-top: 6px solid var(--carbon);
+    border-radius: 3px;
+    color: var(--texto-principal);
+    padding: 28px 24px 24px;
+    box-shadow:
+        0 20px 44px rgba(0, 0, 0, 0.78),
+        inset 0 0 32px rgba(84, 58, 28, 0.28);
+}
+
+body .swal2-container .swal2-popup.modal-grunge.modal-grunge-peligro {
+    border-top-color: var(--ladrillo);
+}
+
+body .swal2-container .swal2-popup.modal-grunge.modal-grunge-exito {
+    border-top-color: var(--bosque);
+}
+
+body .swal2-container .swal2-popup.modal-grunge.modal-grunge-aviso {
+    border-top-color: var(--ocre);
+}
+
+/* Cinta de papel pegada arriba del modal */
+body .swal2-container .swal2-popup.modal-grunge::before {
+    content: "";
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    width: 92px;
+    height: 24px;
+    background-color: rgba(219, 204, 166, 0.84);
+    border-left: 1px dashed rgba(92, 74, 48, 0.45);
+    border-right: 1px dashed rgba(92, 74, 48, 0.45);
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35);
+    transform: translateX(-50%) rotate(-2deg);
+    pointer-events: none;
+}
+
+body .swal2-container .swal2-popup.modal-grunge .swal2-title.modal-grunge-titulo {
+    color: var(--texto-principal);
+    font-size: 1.55rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed rgba(72, 56, 40, 0.5);
+}
+
+body .swal2-container .swal2-popup.modal-grunge .swal2-html-container.modal-grunge-texto {
+    color: var(--texto-secundario);
+    font-size: 0.98rem;
+    font-weight: 500;
+    margin-top: 14px;
+}
+
+body .swal2-container .swal2-popup.modal-grunge .swal2-actions.modal-grunge-acciones {
+    gap: 10px;
+    margin-top: 22px;
+}
+
+body .swal2-container .swal2-popup.modal-grunge .modal-grunge-btn {
+    min-width: 132px;
+    padding: 10px 18px;
+    font-size: 0.92rem;
+    letter-spacing: 0.2px;
+}
+
+/* Ajuste de colores de íconos SweetAlert2 para la paleta grunge */
+body .swal2-container .swal2-popup.modal-grunge .swal2-icon.swal2-warning {
+    border-color: var(--ocre);
+    color: var(--ocre);
+}
+
+body .swal2-container .swal2-popup.modal-grunge .swal2-icon.swal2-success {
+    border-color: var(--bosque);
+    color: var(--bosque);
+}
+
+body .swal2-container .swal2-popup.modal-grunge .swal2-icon.swal2-success [class^="swal2-success-line"] {
+    background-color: var(--bosque);
+}
+
+body .swal2-container .swal2-popup.modal-grunge .swal2-icon.swal2-success .swal2-success-ring {
+    border-color: rgba(77, 107, 71, 0.32);
+}
+
+body .swal2-container .swal2-popup.modal-grunge .swal2-icon.swal2-success .swal2-success-circular-line-left,
+body .swal2-container .swal2-popup.modal-grunge .swal2-icon.swal2-success .swal2-success-circular-line-right,
+body .swal2-container .swal2-popup.modal-grunge .swal2-icon.swal2-success .swal2-success-fix {
+    background-color: transparent;
+}
+
+body .swal2-container .swal2-popup.modal-grunge .swal2-icon.swal2-error {
+    border-color: var(--ladrillo);
+}
+
+body .swal2-container .swal2-popup.modal-grunge .swal2-icon.swal2-error [class^="swal2-x-mark-line"] {
+    background-color: var(--ladrillo);
+}
+
+/* Notificaciones Toastify estilo grunge */
+body .toastify.toast-grunge {
+    background-image: linear-gradient(135deg, rgba(255, 248, 232, 0.08), rgba(0, 0, 0, 0.24));
+    border: 1px solid rgba(235, 227, 213, 0.28);
+    border-left: 5px solid var(--ocre);
+    border-radius: 3px;
+    color: #f8f5ec;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.58);
+}
+
+body .toastify.toast-grunge.toast-grunge-exito {
+    background-color: #364d32;
+    border-left-color: #93a862;
+}
+
+body .toastify.toast-grunge.toast-grunge-error {
+    background-color: #7c2d24;
+    border-left-color: #e0a458;
+}
+
+body .toastify.toast-grunge.toast-grunge-info {
+    background-color: #35322e;
+    border-left-color: #cfa04c;
+}
+
 /* Nota lateral fija a la izquierda en pantallas medianas-grandes */
 @media (min-width: 1360px) and (max-width: 1499px) {
     .encabezado,
