@@ -1,11 +1,11 @@
-// Notificaciones y modales con Toastify y SweetAlert2
+// Notificaciones y modales con Toastify y SweetAlert2 (estética grunge 90s)
 const mostrarToast = (texto, tipo) => {
-    const fondo =
+    const claseTipo =
         tipo === "exito"
-            ? "linear-gradient(to right, #059669, #10b981)"
+            ? "toast-grunge-exito"
             : tipo === "error"
-                ? "linear-gradient(to right, #dc2626, #ef4444)"
-                : "linear-gradient(to right, #2563eb, #3b82f6)";
+                ? "toast-grunge-error"
+                : "toast-grunge-info";
 
     Toastify({
         text: texto,
@@ -13,23 +13,41 @@ const mostrarToast = (texto, tipo) => {
         close: true,
         gravity: "top",
         position: "right",
-        style: {
-            background: fondo,
-            borderRadius: "8px"
-        }
+        className: `toast-grunge ${claseTipo}`
     }).showToast();
 };
 
-const mostrarAlertaModal = (titulo, texto, icono) =>
-    Swal.fire({
+const mostrarAlertaModal = (titulo, texto, icono) => {
+    const claseBorde =
+        icono === "success"
+            ? "modal-grunge-exito"
+            : icono === "error"
+                ? "modal-grunge-peligro"
+                : "modal-grunge-aviso";
+
+    const claseBotonConfirmar =
+        icono === "success"
+            ? "btn-exito modal-grunge-btn"
+            : icono === "error"
+                ? "btn-peligro modal-grunge-btn"
+                : "btn-primario modal-grunge-btn";
+
+    return Swal.fire({
         title: titulo,
         text: texto,
         icon: icono,
         confirmButtonText: "Aceptar",
-        confirmButtonColor: "#3b82f6",
-        background: "#e6e3e3",
-        color: "#000407"
+        buttonsStyling: false,
+        backdrop: "rgba(12, 11, 10, 0.78)",
+        customClass: {
+            popup: `modal-grunge ${claseBorde}`,
+            title: "modal-grunge-titulo",
+            htmlContainer: "modal-grunge-texto",
+            actions: "modal-grunge-acciones",
+            confirmButton: claseBotonConfirmar
+        }
     });
+};
 
 const confirmarAccionModal = (titulo, texto, textoConfirmar) =>
     Swal.fire({
@@ -39,10 +57,16 @@ const confirmarAccionModal = (titulo, texto, textoConfirmar) =>
         showCancelButton: true,
         confirmButtonText: textoConfirmar,
         cancelButtonText: "Cancelar",
-        confirmButtonColor: "#ef4444",
-        cancelButtonColor: "#475569",
-        background: "#e6e3e3",
-        color: "#000407"
+        buttonsStyling: false,
+        backdrop: "rgba(12, 11, 10, 0.78)",
+        customClass: {
+            popup: "modal-grunge modal-grunge-peligro",
+            title: "modal-grunge-titulo",
+            htmlContainer: "modal-grunge-texto",
+            actions: "modal-grunge-acciones",
+            confirmButton: "btn-peligro modal-grunge-btn",
+            cancelButton: "btn-secundario modal-grunge-btn"
+        }
     });
 
 // Funciones de renderizado dinámico en el DOM
