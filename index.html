@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Instrumentos "Cr@zy Drumm3r"</title>
+    <link rel="icon" type="image/png" href="assets/logo/logo.png">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
     <link rel="stylesheet" href="css/style.css">
     <script src="https://cdn.jsdelivr.net/npm/toastify-js" defer></script>
@@ -31,61 +32,6 @@
     </header>
 
     <main class="contenedor-principal">
-        <section id="banner-promo" class="banner-promo oculto">
-            <div class="contenido-promo">
-                <strong id="titulo-promo"></strong>
-                <p id="texto-promo"></p>
-            </div>
-            <button type="button" id="btn-cerrar-promo" class="btn-secundario">Cerrar</button>
-        </section>
-
-        <section class="tarjeta-seccion seccion-catalogo">
-            <div class="barra-superior">
-                <h2>Catálogo de instrumentos</h2>
-                <div class="controles-filtro">
-                    <input
-                        type="text"
-                        id="input-busqueda"
-                        placeholder="Buscar por nombre, categoría o ID (Esc limpia)..."
-                        autocomplete="off"
-                    >
-                    <input
-                        type="number"
-                        id="input-precio-maximo"
-                        min="1"
-                        placeholder="Precio máx."
-                    >
-                    <button type="button" id="btn-limpiar-filtros" class="btn-secundario">Limpiar</button>
-                </div>
-            </div>
-
-            <div id="estado-carga" class="estado-carga oculto">
-                Cargando productos desde la base de datos...
-            </div>
-            <div id="contenedor-instrumentos" class="grilla-instrumentos"></div>
-        </section>
-
-        <section class="tarjeta-seccion seccion-carrito">
-            <div class="barra-superior">
-                <h2>Carrito de compras</h2>
-                <div class="controles-carrito">
-                    <input
-                        type="text"
-                        id="input-cupon"
-                        class="input-cupon"
-                        placeholder="Cupón (ej: BATERO20)"
-                        autocomplete="off"
-                    >
-                    <button type="button" id="btn-aplicar-cupon" class="btn-primario">Aplicar cupón</button>
-                    <button type="button" id="btn-finalizar-compra" class="btn-exito">Finalizar compra</button>
-                    <button type="button" id="btn-vaciar-carrito" class="btn-peligro">Vaciar carrito</button>
-                </div>
-            </div>
-
-            <div id="contenedor-carrito" class="lista-carrito"></div>
-            <div id="resumen-carrito" class="resumen-carrito"></div>
-        </section>
-
         <section class="zona-empleados">
             <div class="barra-empleados">
                 <div class="info-empleados">
@@ -163,6 +109,65 @@
                     <ul id="lista-historial" class="lista-historial"></ul>
                 </section>
             </div>
+        </section>
+
+        <aside id="banner-promo" class="nota-promo oculto" aria-label="Promoción Drummer Day">
+            <button
+                type="button"
+                id="btn-cerrar-promo"
+                class="btn-cerrar-nota"
+                aria-label="Cerrar nota promocional"
+                title="Cerrar"
+            >&times;</button>
+            <strong id="titulo-promo" class="nota-promo-titulo"></strong>
+            <div id="texto-promo" class="nota-promo-contenido"></div>
+        </aside>
+
+        <section class="tarjeta-seccion seccion-catalogo">
+            <div class="barra-superior">
+                <h2>Catálogo de instrumentos</h2>
+                <div class="controles-filtro">
+                    <input
+                        type="text"
+                        id="input-busqueda"
+                        placeholder="Buscar por nombre, categoría o ID (Esc limpia)..."
+                        autocomplete="off"
+                    >
+                    <input
+                        type="number"
+                        id="input-precio-maximo"
+                        min="1"
+                        placeholder="Precio máx."
+                    >
+                    <button type="button" id="btn-limpiar-filtros" class="btn-secundario">Limpiar</button>
+                </div>
+            </div>
+
+            <div id="estado-carga" class="estado-carga oculto">
+                Cargando productos desde la base de datos...
+            </div>
+            <div id="contenedor-instrumentos" class="grilla-instrumentos"></div>
+        </section>
+
+        <section class="tarjeta-seccion seccion-carrito">
+            <div class="barra-superior">
+                <h2>Carrito de compras</h2>
+                <div class="controles-carrito">
+                    <input
+                        type="text"
+                        id="input-cupon"
+                        class="input-cupon"
+                        placeholder="Cupón (ej: BATERO20)"
+                        autocomplete="off"
+                    >
+                    <button type="button" id="btn-aplicar-cupon" class="btn-primario">Aplicar cupón</button>
+                    <button type="button" id="btn-finalizar-compra" class="btn-exito">Finalizar compra</button>
+                    <button type="button" id="btn-vaciar-carrito" class="btn-peligro">Vaciar carrito</button>
+                </div>
+            </div>
+
+            <div id="contenedor-carrito" class="lista-carrito"></div>
+            <div id="resumen-carrito" class="resumen-carrito"></div>
         </section>
     </main>
 </body>
