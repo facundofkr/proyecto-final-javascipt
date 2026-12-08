@@ -5,7 +5,7 @@ const claveCarrito = "bateroLocoCarritoProyectoFinal";
 const claveHistorial = "bateroLocoHistorialProyectoFinal";
 const codigoCuponValido = "BATERO20";
 const porcentajeCupon = 20;
-const cotizacionDolarHoy = 1700;
+const cotizacionDolarHoy = 1500;
 const limiteHistorial = 20;
 
 // Definición de la clase Instrumento

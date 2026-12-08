@@ -41,8 +41,12 @@ function mostrarFeedback(texto, tipo) {
 
 function programarAvisoPromocional() {
     setTimeout(() => {
-        tituloPromo.textContent = `Beneficio del día | Dólar ref.: ${formatearPrecio(cotizacionDolarHoy)}`;
-        textoPromo.textContent = `Usá el cupón "${codigoCuponValido}" en el carrito para obtener ${porcentajeCupon}% OFF en tu compra.`;
+        tituloPromo.textContent = "Drummer Day";
+        textoPromo.innerHTML = `
+            <span class="nota-linea">Dólar referencia <strong>U$D ${cotizacionDolarHoy.toLocaleString("es-AR")}</strong></span>
+            <span class="nota-cupon">Cupón <em>"${codigoCuponValido}"</em></span>
+            <span class="nota-descuento">(${porcentajeCupon}% en toda la compra)</span>
+        `;
         bannerPromo.classList.remove("oculto");
     }, 3000);
 }
