@@ -39,7 +39,6 @@ body {
     padding: 28px 16px 56px;
 }
 
-/* Encabezado: logos a ambos lados del banner metálico */
 .encabezado {
     max-width: 1040px;
     margin: 0 auto 24px;
@@ -100,7 +99,6 @@ body {
     text-shadow: 0 2px 5px rgba(0, 0, 0, 0.95);
 }
 
-/* Contenedor principal */
 .contenedor-principal {
     max-width: 1040px;
     margin: 0 auto;
@@ -109,7 +107,6 @@ body {
     gap: 26px;
 }
 
-/* Nota lateral promocional estilo grunge vintage */
 .nota-promo {
     position: relative;
     width: 100%;
@@ -147,7 +144,6 @@ body {
     transform: rotate(0deg) scale(1.02);
 }
 
-/* Cinta de papel pegada arriba sosteniendo la nota */
 .nota-promo::before {
     content: "";
     position: absolute;
@@ -243,7 +239,6 @@ body {
     }
 }
 
-/* Secciones estilo hojas de papel envejecido y cartón kraft */
 .tarjeta-seccion {
     position: relative;
     background-color: var(--papel-claro);
@@ -265,7 +260,6 @@ body {
         inset 0 0 28px rgba(84, 62, 34, 0.22);
 }
 
-/* Variación de papel por sección */
 .seccion-catalogo {
     background-color: #e4ded3;
 }
@@ -286,7 +280,6 @@ body {
     background-color: #e2dcd0;
 }
 
-/* Detalle de cinta de papel pegada arriba en cada bloque */
 .tarjeta-seccion::before {
     content: "";
     position: absolute;
@@ -317,7 +310,6 @@ body {
     letter-spacing: -0.2px;
 }
 
-/* Zona exclusiva de empleados */
 .zona-empleados {
     background-color: rgba(24, 21, 19, 0.84);
     border: 2px dashed rgba(169, 68, 56, 0.78);
@@ -369,7 +361,6 @@ body {
     gap: 24px;
 }
 
-/* Formulario e inputs */
 .formulario {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
@@ -412,7 +403,6 @@ select:focus {
     background-color: #ffffff;
 }
 
-/* Botones con paleta grunge 90s */
 button {
     border: 1px solid rgba(25, 20, 15, 0.35);
     border-radius: 4px;
@@ -469,7 +459,6 @@ button:disabled {
     background-color: var(--ladrillo-hover);
 }
 
-/* Mensajes de feedback y estado de carga */
 .feedback {
     margin-top: 14px;
     padding: 10px 14px;
@@ -507,7 +496,6 @@ button:disabled {
     font-weight: 700;
 }
 
-/* Resumen de estadísticas */
 .grilla-estadisticas {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -536,7 +524,6 @@ button:disabled {
     color: var(--texto-principal);
 }
 
-/* Barras superiores y filtros */
 .barra-superior {
     display: flex;
     flex-wrap: wrap;
@@ -578,7 +565,6 @@ button:disabled {
     font-size: 0.88rem;
 }
 
-/* Catálogo de instrumentos */
 .grilla-instrumentos {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
@@ -673,7 +659,6 @@ button:disabled {
     flex: 1;
 }
 
-/* Carrito de compras */
 .lista-carrito {
     display: flex;
     flex-direction: column;
@@ -751,7 +736,6 @@ button:disabled {
     padding: 20px;
 }
 
-/* Historial reciente */
 .lista-historial {
     list-style: none;
     display: flex;
@@ -769,7 +753,6 @@ button:disabled {
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
 }
 
-/* Ventanas emergentes SweetAlert2 estilo grunge alternativo (por especificidad, sin !important) */
 body .swal2-container .swal2-popup.modal-grunge {
     overflow: visible;
     background-color: #dfd4be;
@@ -805,7 +788,6 @@ body .swal2-container .swal2-popup.modal-grunge.modal-grunge-aviso {
     border-top-color: var(--ocre);
 }
 
-/* Cinta de papel pegada arriba del modal */
 body .swal2-container .swal2-popup.modal-grunge::before {
     content: "";
     position: absolute;
@@ -850,7 +832,6 @@ body .swal2-container .swal2-popup.modal-grunge .modal-grunge-btn {
     letter-spacing: 0.2px;
 }
 
-/* Ajuste de colores de íconos SweetAlert2 para la paleta grunge */
 body .swal2-container .swal2-popup.modal-grunge .swal2-icon.swal2-warning {
     border-color: var(--ocre);
     color: var(--ocre);
@@ -883,7 +864,6 @@ body .swal2-container .swal2-popup.modal-grunge .swal2-icon.swal2-error [class^=
     background-color: var(--ladrillo);
 }
 
-/* Notificaciones Toastify estilo grunge */
 body .toastify.toast-grunge {
     background-image: linear-gradient(135deg, rgba(255, 248, 232, 0.08), rgba(0, 0, 0, 0.24));
     border: 1px solid rgba(235, 227, 213, 0.28);
@@ -911,7 +891,6 @@ body .toastify.toast-grunge.toast-grunge-info {
     border-left-color: #cfa04c;
 }
 
-/* Nota lateral fija a la izquierda en pantallas medianas-grandes */
 @media (min-width: 1360px) and (max-width: 1499px) {
     .encabezado,
     .contenedor-principal {
@@ -928,7 +907,6 @@ body .toastify.toast-grunge.toast-grunge-info {
     }
 }
 
-/* Nota lateral fija a la izquierda en pantallas anchas */
 @media (min-width: 1500px) {
     .nota-promo {
         position: fixed;
@@ -940,7 +918,6 @@ body .toastify.toast-grunge.toast-grunge-info {
     }
 }
 
-/* Ajuste responsive para encabezado en pantallas chicas */
 @media (max-width: 680px) {
     .encabezado-fila {
         gap: 10px;
@@ -953,7 +930,6 @@ body .toastify.toast-grunge.toast-grunge-info {
     }
 }
 
-/* Clase utilitaria siempre al final para ocultar cualquier contenedor */
 .oculto {
     display: none;
 }
