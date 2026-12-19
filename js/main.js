@@ -1,12 +1,11 @@
-// Estado en memoria de la aplicación
 let catalogoInstrumentos = [];
 let carritoCompras = [];
 let historialInstrumentos = [];
 let proximoId = 1;
-let descuentoActivo = 0;
 let modoEmpleadoActivo = false;
+let idEnEdicion = null;
 
-// Selección de elementos del DOM
+const contadorCarrito = document.getElementById("contador-carrito");
 const bannerPromo = document.getElementById("banner-promo");
 const tituloPromo = document.getElementById("titulo-promo");
 const textoPromo = document.getElementById("texto-promo");
@@ -16,27 +15,520 @@ const inputPrecioMaximo = document.getElementById("input-precio-maximo");
 const btnLimpiarFiltros = document.getElementById("btn-limpiar-filtros");
 const estadoCarga = document.getElementById("estado-carga");
 const contenedorInstrumentos = document.getElementById("contenedor-instrumentos");
-const contenedorCarrito = document.getElementById("contenedor-carrito");
-const resumenCarrito = document.getElementById("resumen-carrito");
-const inputCupon = document.getElementById("input-cupon");
-const btnAplicarCupon = document.getElementById("btn-aplicar-cupon");
-const btnFinalizarCompra = document.getElementById("btn-finalizar-compra");
-const btnVaciarCarrito = document.getElementById("btn-vaciar-carrito");
 const btnModoEmpleado = document.getElementById("btn-modo-empleado");
 const panelEmpleados = document.getElementById("panel-empleados");
+const tituloFormulario = document.getElementById("titulo-formulario");
 const formularioInstrumento = document.getElementById("formulario-instrumento");
 const inputNombre = document.querySelector("#input-nombre");
 const selectCategoria = document.querySelector("#select-categoria");
 const inputPrecio = document.querySelector("#input-precio");
 const inputStock = document.querySelector("#input-stock");
+const btnGuardar = document.getElementById("btn-guardar");
+const btnCancelarEdicion = document.getElementById("btn-cancelar-edicion");
 const mensajeFeedback = document.getElementById("mensaje-feedback");
 const panelEstadisticas = document.getElementById("panel-estadisticas");
 const btnRestablecer = document.getElementById("btn-restablecer");
 const listaHistorial = document.getElementById("lista-historial");
 
-// Funciones de estado, historial y actualización de vista
-function mostrarFeedback(texto, tipo) {
-    mostrarFeedbackEnDom(mensajeFeedback, texto, tipo);
+function guardarEstadoTienda() {
+    localStorage.setItem(claveCatalogo, JSON.stringify(catalogoInstrumentos));
+    localStorage.setItem(claveHistorial, JSON.stringify(historialInstrumentos));
+
+    if (carritoCompras.length > 0) {
+        localStorage.setItem(claveCarrito, JSON.stringify(carritoCompras));
+    } else {
+        localStorage.removeItem(claveCarrito);
+    }
+}
+
+function actualizarContadorCarrito() {
+    const totalUnidades = carritoCompras.reduce((acumulador, { cantidad }) => acumulador + cantidad, 0);
+    contadorCarrito.textContent = totalUnidades;
+}
+
+function registrarEnHistorial(textoRegistro) {
+    historialInstrumentos.unshift(textoRegistro);
+
+    if (historialInstrumentos.length > limiteHistorial) {
+        historialInstrumentos.pop();
+    }
+}
+
+function cancelarEdicion() {
+    idEnEdicion = null;
+    formularioInstrumento.reset();
+    tituloFormulario.textContent = "Agregar o actualizar instrumento";
+    btnGuardar.textContent = "+ Agregar instrumento";
+    btnGuardar.className = "btn-primario";
+    btnCancelarEdicion.classList.add("oculto");
+}
+
+function iniciarEdicionInstrumento(idInstrumento) {
+    const instrumento = catalogoInstrumentos.find((item) => item.id === idInstrumento);
+
+    if (instrumento) {
+        const { id, nombre, categoria, precio, stock } = instrumento;
+        idEnEdicion = id;
+
+        inputNombre.value = nombre;
+        selectCategoria.value = obtenerOpcionCategoria(categoria);
+        inputPrecio.value = precio;
+        inputStock.value = stock;
+
+        tituloFormulario.textContent = `Editando instrumento #${id}`;
+        btnGuardar.textContent = "Guardar cambios";
+        btnGuardar.className = "btn-exito";
+        btnCancelarEdicion.classList.remove("oculto");
+
+        mensajeFeedback.textContent = `Editando "${nombre}". Modificá los datos y presioná "Guardar cambios".`;
+        mensajeFeedback.className = "feedback feedback-info";
+        mostrarToast(`Editando: ${nombre}`, "info");
+
+        formularioInstrumento.scrollIntoView({ behavior: "smooth", block: "center" });
+        inputNombre.focus();
+    }
+}
+
+function obtenerInstrumentosFiltrados() {
+    const consulta = inputBusqueda.value.trim().toLowerCase();
+    const numeroConsulta = Number(consulta);
+    const precioTexto = inputPrecioMaximo.value.trim();
+    const precioMaximo = Number(precioTexto);
+
+    return catalogoInstrumentos.filter(({ id, nombre, categoria, precio }) => {
+        const coincideId = consulta !== "" && !isNaN(numeroConsulta) && id === numeroConsulta;
+        const coincideTexto =
+            consulta === "" ||
+            nombre.toLowerCase().includes(consulta) ||
+            categoria.toLowerCase().includes(consulta) ||
+            coincideId;
+        const coincidePrecio =
+            precioTexto === "" ||
+            isNaN(precioMaximo) ||
+            precio <= precioMaximo;
+
+        return coincideTexto && coincidePrecio;
+    });
+}
+
+function renderizarEstadisticas() {
+    const totalInstrumentos = catalogoInstrumentos.length;
+    const stockTotal = catalogoInstrumentos.reduce((acumulador, { stock }) => acumulador + stock, 0);
+    const valorInventario = catalogoInstrumentos.reduce((acumulador, { precio, stock }) => acumulador + precio * stock, 0);
+    const unidadesEnCarrito = carritoCompras.reduce((acumulador, { cantidad }) => acumulador + cantidad, 0);
+
+    panelEstadisticas.innerHTML = `
+        <div class="dato-estadistica">
+            <span>Instrumentos</span>
+            <strong>${totalInstrumentos}</strong>
+        </div>
+        <div class="dato-estadistica">
+            <span>Stock total</span>
+            <strong>${stockTotal}</strong>
+        </div>
+        <div class="dato-estadistica">
+            <span>Valor inventario</span>
+            <strong>${formatearPrecio(valorInventario)}</strong>
+        </div>
+        <div class="dato-estadistica">
+            <span>En carrito</span>
+            <strong>${unidadesEnCarrito}</strong>
+        </div>
+    `;
+}
+
+function renderizarHistorial() {
+    listaHistorial.innerHTML = "";
+
+    if (historialInstrumentos.length === 0) {
+        const itemVacio = document.createElement("li");
+        itemVacio.className = "mensaje-vacio";
+        itemVacio.textContent = "Todavía no hay compras ni movimientos registrados.";
+        listaHistorial.appendChild(itemVacio);
+    } else {
+        historialInstrumentos.forEach((registro) => {
+            const itemLista = document.createElement("li");
+            itemLista.textContent = registro;
+            listaHistorial.appendChild(itemLista);
+        });
+    }
+}
+
+function renderizarCatalogo(listaInstrumentos) {
+    contenedorInstrumentos.innerHTML = "";
+
+    if (listaInstrumentos.length === 0) {
+        const mensajeVacio = document.createElement("p");
+        mensajeVacio.className = "mensaje-vacio";
+        mensajeVacio.textContent = "No hay instrumentos disponibles para mostrar.";
+        contenedorInstrumentos.appendChild(mensajeVacio);
+    } else {
+        listaInstrumentos.forEach((instrumento) => {
+            const { id, nombre, categoria, precio, stock, imagen } = instrumento;
+            const rutaImagen = imagen || obtenerImagenPorCategoria(categoria, nombre);
+            let textoEstado = "Sin stock";
+            let claseEstado = "estado-agotado";
+
+            if (stock >= 5) {
+                textoEstado = "Disponible";
+                claseEstado = "estado-disponible";
+            } else if (stock >= 1) {
+                textoEstado = "Últimas unidades";
+                claseEstado = "estado-pocas";
+            }
+
+            const tarjeta = document.createElement("article");
+            tarjeta.className = "tarjeta-instrumento";
+
+            const foto = document.createElement("img");
+            foto.src = rutaImagen;
+            foto.alt = nombre;
+            foto.className = "imagen-instrumento";
+
+            const cabecera = document.createElement("div");
+            cabecera.className = "cabecera-instrumento";
+
+            const titulo = document.createElement("h3");
+            titulo.textContent = nombre;
+
+            const etiquetaEstado = document.createElement("span");
+            etiquetaEstado.className = `etiqueta-estado ${claseEstado}`;
+            etiquetaEstado.textContent = textoEstado;
+
+            cabecera.appendChild(titulo);
+            cabecera.appendChild(etiquetaEstado);
+
+            const datos = document.createElement("div");
+            datos.className = "datos-instrumento";
+            datos.innerHTML = `
+                <p>ID: <strong>#${id}</strong></p>
+                <p>Categoría: <strong>${categoria}</strong></p>
+                <p>Stock disponible: <strong>${stock}</strong></p>
+                <p class="precio-destacado">${formatearPrecio(precio)}</p>
+            `;
+
+            const acciones = document.createElement("div");
+            acciones.className = "acciones-instrumento";
+
+            const botonAgregar = document.createElement("button");
+            botonAgregar.type = "button";
+            botonAgregar.className = "btn-primario btn-agregar-card";
+            botonAgregar.textContent = "+ Carrito";
+            botonAgregar.disabled = stock === 0;
+            botonAgregar.addEventListener("click", () => {
+                agregarAlCarrito(id);
+            });
+
+            acciones.appendChild(botonAgregar);
+
+            if (modoEmpleadoActivo) {
+                const botonEditar = document.createElement("button");
+                botonEditar.type = "button";
+                botonEditar.className = "btn-secundario";
+                botonEditar.textContent = "Editar";
+                botonEditar.addEventListener("click", () => {
+                    iniciarEdicionInstrumento(id);
+                });
+
+                const botonEliminar = document.createElement("button");
+                botonEliminar.type = "button";
+                botonEliminar.className = "btn-peligro";
+                botonEliminar.textContent = "Eliminar";
+                botonEliminar.addEventListener("click", () => {
+                    eliminarInstrumento(id);
+                });
+
+                acciones.appendChild(botonEditar);
+                acciones.appendChild(botonEliminar);
+            }
+
+            tarjeta.appendChild(foto);
+            tarjeta.appendChild(cabecera);
+            tarjeta.appendChild(datos);
+            tarjeta.appendChild(acciones);
+            contenedorInstrumentos.appendChild(tarjeta);
+        });
+    }
+}
+
+function actualizarVista() {
+    panelEmpleados.classList.toggle("oculto", !modoEmpleadoActivo);
+    btnModoEmpleado.textContent = modoEmpleadoActivo
+        ? "Ocultar panel de empleados"
+        : "Activar modo empleado";
+    btnModoEmpleado.className = modoEmpleadoActivo ? "btn-secundario" : "btn-peligro";
+
+    actualizarContadorCarrito();
+    renderizarEstadisticas();
+    renderizarHistorial();
+    renderizarCatalogo(obtenerInstrumentosFiltrados());
+}
+
+async function inicializarTienda() {
+    estadoCarga.classList.remove("oculto");
+    contenedorInstrumentos.innerHTML = "";
+    mensajeFeedback.textContent = "Cargando productos desde la base de datos...";
+    mensajeFeedback.className = "feedback feedback-info";
+
+    try {
+        const catalogoRemoto = await obtenerCatalogoDesdeJson("./data/instrumentos.json");
+        const catalogoGuardado = JSON.parse(localStorage.getItem(claveCatalogo));
+
+        catalogoInstrumentos = catalogoGuardado || catalogoRemoto;
+        carritoCompras = JSON.parse(localStorage.getItem(claveCarrito)) || [];
+        historialInstrumentos = JSON.parse(localStorage.getItem(claveHistorial)) || [];
+        proximoId = catalogoInstrumentos.reduce((maximo, { id }) => (id > maximo ? id : maximo), 0) + 1;
+
+        guardarEstadoTienda();
+        mensajeFeedback.textContent = `Productos cargados con éxito (${catalogoInstrumentos.length} instrumentos).`;
+        mensajeFeedback.className = "feedback feedback-exito";
+        mostrarToast(`Catálogo cargado con éxito (${catalogoInstrumentos.length} instrumentos)`, "exito");
+    } catch (error) {
+        catalogoInstrumentos = [];
+        carritoCompras = [];
+        historialInstrumentos = [];
+        proximoId = 1;
+
+        mensajeFeedback.textContent = `Error al cargar los productos: ${error.message}`;
+        mensajeFeedback.className = "feedback feedback-error";
+        mostrarToast("Error al conectar con la base de datos de instrumentos", "error");
+        Swal.fire({
+            title: "Error de carga",
+            text: error.message,
+            icon: "error",
+            confirmButtonText: "Aceptar",
+            buttonsStyling: false,
+            backdrop: fondoBackdropModal,
+            customClass: clasesModalPeligro
+        });
+    } finally {
+        estadoCarga.classList.add("oculto");
+        actualizarVista();
+    }
+}
+
+function manejarEnvioFormulario(event) {
+    event.preventDefault();
+
+    const nombreInstrumento = inputNombre.value.trim();
+    const opcionCategoria = Number(selectCategoria.value);
+    const precioValor = inputPrecio.value.trim();
+    const stockValor = inputStock.value.trim();
+    const precio = Number(precioValor);
+    const stock = Number(stockValor);
+    const stockMinimo = idEnEdicion !== null ? 0 : 1;
+
+    if (nombreInstrumento === "") {
+        mensajeFeedback.textContent = "Error: debés ingresar un nombre válido para el instrumento.";
+        mensajeFeedback.className = "feedback feedback-error";
+        mostrarToast("Ingresá un nombre válido para el instrumento", "error");
+    } else if (precioValor === "" || isNaN(precio) || precio <= 0) {
+        mensajeFeedback.textContent = "Error: ingresá un precio numérico mayor a 0.";
+        mensajeFeedback.className = "feedback feedback-error";
+        mostrarToast("Ingresá un precio numérico mayor a 0", "error");
+    } else if (stockValor === "" || isNaN(stock) || stock % 1 !== 0 || stock < stockMinimo || stock > 100) {
+        mensajeFeedback.textContent = `Error: ingresá un stock entero entre ${stockMinimo} y 100.`;
+        mensajeFeedback.className = "feedback feedback-error";
+        mostrarToast(`Ingresá un stock entero entre ${stockMinimo} y 100`, "error");
+    } else if (idEnEdicion !== null) {
+        const nombreDuplicado = catalogoInstrumentos.find(
+            (item) => item.id !== idEnEdicion && item.nombre.toLowerCase() === nombreInstrumento.toLowerCase()
+        );
+
+        if (nombreDuplicado) {
+            mensajeFeedback.textContent = `Error: ya existe otro instrumento llamado "${nombreInstrumento}".`;
+            mensajeFeedback.className = "feedback feedback-error";
+            mostrarToast("Ya existe otro instrumento con ese nombre", "error");
+        } else {
+            const instrumentoEditar = catalogoInstrumentos.find((item) => item.id === idEnEdicion);
+
+            if (instrumentoEditar) {
+                const categoria = obtenerCategoria(opcionCategoria);
+                const imagen = obtenerImagenPorCategoria(categoria, nombreInstrumento);
+
+                instrumentoEditar.nombre = nombreInstrumento;
+                instrumentoEditar.categoria = categoria;
+                instrumentoEditar.precio = precio;
+                instrumentoEditar.stock = stock;
+                instrumentoEditar.imagen = imagen;
+
+                const itemEnCarrito = carritoCompras.find((item) => item.id === instrumentoEditar.id);
+                if (itemEnCarrito) {
+                    itemEnCarrito.nombre = nombreInstrumento;
+                    itemEnCarrito.categoria = categoria;
+                    itemEnCarrito.precio = precio;
+                    itemEnCarrito.imagen = imagen;
+                }
+
+                registrarEnHistorial(`Editado: ${nombreInstrumento} (${formatearPrecio(precio)}, stock: ${stock})`);
+                guardarEstadoTienda();
+                cancelarEdicion();
+                mensajeFeedback.textContent = `Cambios guardados en "${nombreInstrumento}" (${formatearPrecio(precio)}).`;
+                mensajeFeedback.className = "feedback feedback-exito";
+                mostrarToast(`Instrumento editado: ${nombreInstrumento}`, "exito");
+                actualizarVista();
+            }
+        }
+    } else {
+        const instrumentoExistente = catalogoInstrumentos.find(
+            (instrumento) => instrumento.nombre.toLowerCase() === nombreInstrumento.toLowerCase()
+        );
+
+        if (instrumentoExistente) {
+            instrumentoExistente.precio = precio;
+            instrumentoExistente.stock += stock;
+
+            const itemEnCarrito = carritoCompras.find((item) => item.id === instrumentoExistente.id);
+            if (itemEnCarrito) {
+                itemEnCarrito.precio = precio;
+            }
+
+            registrarEnHistorial(`Stock actualizado: ${instrumentoExistente.nombre} (${formatearPrecio(precio)})`);
+            mensajeFeedback.textContent = `Actualizado: ${instrumentoExistente.nombre} | Stock total: ${instrumentoExistente.stock}.`;
+            mensajeFeedback.className = "feedback feedback-exito";
+            mostrarToast(`Stock actualizado: ${instrumentoExistente.nombre}`, "exito");
+        } else {
+            const categoria = obtenerCategoria(opcionCategoria);
+            const imagen = obtenerImagenPorCategoria(categoria, nombreInstrumento);
+            const nuevoInstrumento = new Instrumento(
+                proximoId,
+                nombreInstrumento,
+                categoria,
+                precio,
+                stock,
+                imagen
+            );
+
+            proximoId += 1;
+            catalogoInstrumentos.push(nuevoInstrumento);
+            registrarEnHistorial(`Nuevo: ${nuevoInstrumento.nombre} (${formatearPrecio(precio)})`);
+            mensajeFeedback.textContent = `Agregado: ${nuevoInstrumento.nombre} (ID #${nuevoInstrumento.id}).`;
+            mensajeFeedback.className = "feedback feedback-exito";
+            mostrarToast(`Agregado al catálogo: ${nuevoInstrumento.nombre}`, "exito");
+        }
+
+        guardarEstadoTienda();
+        formularioInstrumento.reset();
+        actualizarVista();
+    }
+}
+
+function agregarAlCarrito(idInstrumento) {
+    const instrumento = catalogoInstrumentos.find((item) => item.id === idInstrumento);
+
+    if (instrumento) {
+        if (instrumento.stock === 0) {
+            mensajeFeedback.textContent = `No queda stock disponible de ${instrumento.nombre}.`;
+            mensajeFeedback.className = "feedback feedback-error";
+            mostrarToast(`Sin stock de ${instrumento.nombre}`, "error");
+        } else {
+            instrumento.stock -= 1;
+
+            const itemExistente = carritoCompras.find((item) => item.id === idInstrumento);
+            const { id, nombre, categoria, precio, imagen } = instrumento;
+
+            if (itemExistente) {
+                itemExistente.cantidad += 1;
+            } else {
+                carritoCompras.push({ id, nombre, categoria, precio, imagen, cantidad: 1 });
+            }
+
+            registrarEnHistorial(`Al carrito: ${nombre} (${formatearPrecio(precio)})`);
+            guardarEstadoTienda();
+            mensajeFeedback.textContent = `Se agregó "${nombre}" (${formatearPrecio(precio)}) al carrito.`;
+            mensajeFeedback.className = "feedback feedback-exito";
+            mostrarToast(`+1 ${nombre} añadido al carrito`, "exito");
+            actualizarVista();
+        }
+    }
+}
+
+async function eliminarInstrumento(idInstrumento) {
+    const instrumento = catalogoInstrumentos.find((item) => item.id === idInstrumento);
+
+    if (instrumento) {
+        const { id, nombre } = instrumento;
+        const resultado = await Swal.fire({
+            title: `¿Eliminar "${nombre}"?`,
+            text: "El instrumento se quitará del catálogo y del almacenamiento local.",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Sí, eliminar",
+            cancelButtonText: "Cancelar",
+            buttonsStyling: false,
+            backdrop: fondoBackdropModal,
+            customClass: clasesModalPeligro
+        });
+
+        if (resultado.isConfirmed) {
+            const indiceCatalogo = catalogoInstrumentos.findIndex((item) => item.id === idInstrumento);
+            if (indiceCatalogo !== -1) {
+                catalogoInstrumentos.splice(indiceCatalogo, 1);
+            }
+
+            const indiceCarrito = carritoCompras.findIndex((item) => item.id === idInstrumento);
+            if (indiceCarrito !== -1) {
+                carritoCompras.splice(indiceCarrito, 1);
+            }
+
+            if (idEnEdicion === idInstrumento) {
+                cancelarEdicion();
+            }
+
+            registrarEnHistorial(`Eliminado: ${nombre} (ID #${id})`);
+            guardarEstadoTienda();
+            mensajeFeedback.textContent = `Se eliminó "${nombre}" (ID #${id}) del catálogo.`;
+            mensajeFeedback.className = "feedback feedback-info";
+            mostrarToast(`Eliminado: ${nombre}`, "info");
+            actualizarVista();
+        }
+    }
+}
+
+async function restablecerTienda() {
+    const resultado = await Swal.fire({
+        title: "¿Restablecer la tienda?",
+        text: "Se vaciará el almacenamiento local y se volverá a cargar el catálogo original desde JSON.",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Sí, restablecer",
+        cancelButtonText: "Cancelar",
+        buttonsStyling: false,
+        backdrop: fondoBackdropModal,
+        customClass: clasesModalPeligro
+    });
+
+    if (resultado.isConfirmed) {
+        cancelarEdicion();
+        localStorage.clear();
+        inputBusqueda.value = "";
+        inputPrecioMaximo.value = "";
+        inicializarTienda();
+    }
+}
+
+function manejarFiltroTeclado() {
+    const filtrados = obtenerInstrumentosFiltrados();
+    renderizarCatalogo(filtrados);
+
+    if (inputBusqueda.value.trim() === "" && inputPrecioMaximo.value.trim() === "") {
+        mensajeFeedback.textContent = `Mostrando todos los instrumentos (${catalogoInstrumentos.length}).`;
+        mensajeFeedback.className = "feedback feedback-info";
+    } else if (filtrados.length > 0) {
+        mensajeFeedback.textContent = `Filtro activo: se encontraron ${filtrados.length} instrumento(s).`;
+        mensajeFeedback.className = "feedback feedback-info";
+    } else {
+        mensajeFeedback.textContent = "Filtro activo: ningún instrumento coincide con la búsqueda.";
+        mensajeFeedback.className = "feedback feedback-error";
+    }
+}
+
+function limpiarFiltros() {
+    inputBusqueda.value = "";
+    inputPrecioMaximo.value = "";
+    renderizarCatalogo(catalogoInstrumentos);
+    mensajeFeedback.textContent = `Filtros limpiados. Mostrando ${catalogoInstrumentos.length} instrumento(s).`;
+    mensajeFeedback.className = "feedback feedback-info";
 }
 
 function programarAvisoPromocional() {
@@ -51,454 +543,41 @@ function programarAvisoPromocional() {
     }, 3000);
 }
 
-function registrarEnHistorial(textoRegistro, prefijoAgrupable = "") {
-    if (prefijoAgrupable !== "" && historialInstrumentos[0]?.startsWith(prefijoAgrupable)) {
-        historialInstrumentos.splice(0, 1, textoRegistro);
-        return { estadoRegistro: "Registro actualizado", elementoEliminado: null };
-    }
-
-    const estadoRegistro = historialInstrumentos.includes(textoRegistro)
-        ? "Registro previo en posición " + historialInstrumentos.indexOf(textoRegistro)
-        : "Nuevo registro";
-
-    historialInstrumentos.unshift(textoRegistro);
-    const elementoEliminado = historialInstrumentos.length > limiteHistorial
-        ? historialInstrumentos.pop()
-        : null;
-
-    return { estadoRegistro, elementoEliminado };
-}
-
-function obtenerInstrumentosFiltrados() {
-    const consulta = inputBusqueda.value.trim().toLowerCase();
-    const precioTexto = inputPrecioMaximo.value.trim();
-    const precioMaximo = Number(precioTexto);
-
-    return catalogoInstrumentos.filter(({ id, nombre, categoria, precio }) => {
-        const coincideTexto =
-            consulta === "" ||
-            nombre.toLowerCase().includes(consulta) ||
-            categoria.toLowerCase().includes(consulta) ||
-            String(id) === consulta;
-
-        const coincidePrecio =
-            precioTexto === "" ||
-            isNaN(precioMaximo) ||
-            precio <= precioMaximo;
-
-        return coincideTexto && coincidePrecio;
-    });
-}
-
-function actualizarVista() {
-    actualizarEstadoPanelEmpleados(panelEmpleados, btnModoEmpleado, modoEmpleadoActivo);
-    renderizarEstadisticas(panelEstadisticas, catalogoInstrumentos, carritoCompras);
-    renderizarHistorial(listaHistorial, historialInstrumentos);
-    renderizarCatalogo(
-        contenedorInstrumentos,
-        obtenerInstrumentosFiltrados(),
-        modoEmpleadoActivo,
-        agregarAlCarrito,
-        eliminarInstrumento
-    );
-    renderizarCarrito(
-        contenedorCarrito,
-        resumenCarrito,
-        carritoCompras,
-        descuentoActivo,
-        agregarAlCarrito,
-        quitarDelCarrito
-    );
-}
-
-function alternarModoEmpleado() {
-    modoEmpleadoActivo = !modoEmpleadoActivo;
-    actualizarVista();
-
-    const mensaje = modoEmpleadoActivo
-        ? "Modo empleado activado: panel de gestión habilitado"
-        : "Modo empleado desactivado";
-
-    mostrarToast(mensaje, "info");
-}
-
-// Inicialización asíncrona con Fetch API y manejo de errores
-async function inicializarTienda() {
-    estadoCarga.classList.remove("oculto");
-    contenedorInstrumentos.innerHTML = "";
-    mostrarFeedback("Cargando productos desde la base de datos...", "info");
-
-    try {
-        const catalogoRemoto = await obtenerCatalogoDesdeJson();
-        const catalogoGuardado = leerStorageSeguro(claveCatalogo, null);
-
-        catalogoInstrumentos = catalogoGuardado !== null
-            ? instanciarCatalogo(catalogoGuardado)
-            : [...catalogoRemoto];
-
-        carritoCompras = leerStorageSeguro(claveCarrito, []);
-        historialInstrumentos = leerStorageSeguro(claveHistorial, []);
-        proximoId = obtenerProximoId(catalogoInstrumentos);
-
-        guardarEstadoEnStorage(catalogoInstrumentos, carritoCompras, historialInstrumentos);
-        mostrarFeedback(`Productos cargados con éxito (${catalogoInstrumentos.length} instrumentos).`, "exito");
-        mostrarToast(`Catálogo cargado con éxito (${catalogoInstrumentos.length} instrumentos)`, "exito");
-    } catch (error) {
-        catalogoInstrumentos = [];
-        carritoCompras = [];
-        historialInstrumentos = [];
-        proximoId = 1;
-
-        mostrarFeedback(`Error al cargar los productos: ${error.message}`, "error");
-        mostrarToast("Error al conectar con la base de datos de instrumentos", "error");
-        mostrarAlertaModal("Error de carga", error.message, "error");
-    } finally {
-        estadoCarga.classList.add("oculto");
-        actualizarVista();
-    }
-}
-
-// Acciones de catálogo, carrito, cupón y filtros
-function manejarEnvioFormulario(event) {
-    event.preventDefault();
-
-    const nombreInstrumento = inputNombre.value.trim();
-    const opcionCategoria = Number(selectCategoria.value);
-    const precioValor = inputPrecio.value.trim();
-    const stockValor = inputStock.value.trim();
-    const precio = Number(precioValor);
-    const stock = Number(stockValor);
-
-    if (nombreInstrumento === "") {
-        mostrarFeedback("Error: debés ingresar un nombre válido para el instrumento.", "error");
-        mostrarToast("Ingresá un nombre válido para el instrumento", "error");
-        return;
-    }
-
-    if (precioValor === "" || isNaN(precio) || precio <= 0) {
-        mostrarFeedback("Error: ingresá un precio numérico mayor a 0.", "error");
-        mostrarToast("Ingresá un precio numérico mayor a 0", "error");
-        return;
-    }
-
-    if (stockValor === "" || isNaN(stock) || stock % 1 !== 0 || stock < 1 || stock > 100) {
-        mostrarFeedback("Error: ingresá un stock entero entre 1 y 100.", "error");
-        mostrarToast("Ingresá un stock entero entre 1 y 100", "error");
-        return;
-    }
-
-    const instrumentoExistente = buscarInstrumentoObjeto(catalogoInstrumentos, nombreInstrumento);
-
-    if (instrumentoExistente !== null) {
-        instrumentoExistente.precio = precio;
-        instrumentoExistente.agregarStock(stock);
-
-        const itemEnCarrito = carritoCompras.find((item) => item.id === instrumentoExistente.id);
-        if (itemEnCarrito) {
-            itemEnCarrito.precio = precio;
-        }
-
-        const { estadoRegistro, elementoEliminado } = registrarEnHistorial(
-            `Stock actualizado: ${instrumentoExistente.nombre} (${formatearPrecio(precio)})`
-        );
-        const detalleEliminado = elementoEliminado ? ` | Salió del historial: ${elementoEliminado}` : "";
-
-        mostrarFeedback(
-            `Actualizado: ${instrumentoExistente.obtenerResumen()} | ${estadoRegistro}${detalleEliminado}.`,
-            "exito"
-        );
-        mostrarToast(`Stock actualizado: ${instrumentoExistente.nombre}`, "exito");
-    } else {
-        const categoria = obtenerCategoria(opcionCategoria);
-        const imagen = obtenerImagenPorCategoria(categoria, nombreInstrumento);
-        const nuevoInstrumento = new Instrumento(
-            proximoId,
-            nombreInstrumento,
-            categoria,
-            precio,
-            stock,
-            imagen
-        );
-        nuevoInstrumento.actualizarEstadoStock();
-        proximoId++;
-
-        catalogoInstrumentos.push(nuevoInstrumento);
-        const { estadoRegistro, elementoEliminado } = registrarEnHistorial(
-            `Nuevo: ${nuevoInstrumento.nombre} (${formatearPrecio(precio)})`
-        );
-        const detalleEliminado = elementoEliminado ? ` | Salió del historial: ${elementoEliminado}` : "";
-
-        mostrarFeedback(
-            `Agregado: ${nuevoInstrumento.obtenerResumen()} | ${estadoRegistro}${detalleEliminado}.`,
-            "exito"
-        );
-        mostrarToast(`Agregado al catálogo: ${nuevoInstrumento.nombre}`, "exito");
-    }
-
-    guardarEstadoEnStorage(catalogoInstrumentos, carritoCompras, historialInstrumentos);
-    formularioInstrumento.reset();
-    actualizarVista();
-}
-
-function agregarAlCarrito(idInstrumento) {
-    const instrumento = catalogoInstrumentos.find((item) => item.id === idInstrumento);
-
-    if (!instrumento) {
-        return;
-    }
-
-    const stockDescontado = instrumento.descontarStock(1);
-
-    if (!stockDescontado) {
-        mostrarFeedback(`No queda stock disponible de ${instrumento.nombre}.`, "error");
-        mostrarToast(`Sin stock de ${instrumento.nombre}`, "error");
-        return;
-    }
-
-    const itemExistente = carritoCompras.find((item) => item.id === idInstrumento);
-    const { id, nombre, categoria, precio } = instrumento;
-    let cantidadActual = 1;
-
-    if (itemExistente) {
-        itemExistente.cantidad++;
-        cantidadActual = itemExistente.cantidad;
-    } else {
-        carritoCompras.push({ id, nombre, categoria, precio, cantidad: 1 });
-    }
-
-    registrarEnHistorial(
-        `Al carrito: ${nombre} x${cantidadActual} (${formatearPrecio(precio * cantidadActual)})`,
-        `Al carrito: ${nombre}`
-    );
-    guardarEstadoEnStorage(catalogoInstrumentos, carritoCompras, historialInstrumentos);
-    mostrarFeedback(`Se agregó "${nombre}" (${formatearPrecio(precio)}) al carrito.`, "exito");
-    mostrarToast(`+1 ${nombre} añadido al carrito`, "exito");
-    actualizarVista();
-}
-
-function quitarDelCarrito(idInstrumento) {
-    const itemCarrito = carritoCompras.find((item) => item.id === idInstrumento);
-
-    if (!itemCarrito) {
-        return;
-    }
-
-    catalogoInstrumentos.find((item) => item.id === idInstrumento)?.agregarStock(1);
-
-    itemCarrito.cantidad > 1
-        ? itemCarrito.cantidad--
-        : carritoCompras.splice(carritoCompras.indexOf(itemCarrito), 1);
-
-    if (carritoCompras.length === 0) {
-        descuentoActivo = 0;
-        inputCupon.value = "";
-    }
-
-    guardarEstadoEnStorage(catalogoInstrumentos, carritoCompras, historialInstrumentos);
-    mostrarFeedback(`Se quitó 1 unidad de "${itemCarrito.nombre}" del carrito.`, "info");
-    mostrarToast(`Se quitó 1 unidad de ${itemCarrito.nombre}`, "info");
-    actualizarVista();
-}
-
-async function vaciarCarrito() {
-    if (carritoCompras.length === 0) {
-        mostrarFeedback("El carrito ya está vacío.", "info");
-        mostrarToast("El carrito ya está vacío", "info");
-        return;
-    }
-
-    const resultado = await confirmarAccionModal(
-        "¿Vaciar el carrito?",
-        "Se devolverán todas las unidades al stock disponible.",
-        "Sí, vaciar"
-    );
-
-    if (!resultado.isConfirmed) {
-        return;
-    }
-
-    carritoCompras.forEach(({ id, cantidad }) => {
-        catalogoInstrumentos.find((prod) => prod.id === id)?.agregarStock(cantidad);
-    });
-
-    carritoCompras.splice(0, carritoCompras.length);
-    descuentoActivo = 0;
-    inputCupon.value = "";
-
-    guardarEstadoEnStorage(catalogoInstrumentos, carritoCompras, historialInstrumentos);
-    mostrarFeedback("Carrito vaciado. Se restauró el stock al catálogo.", "info");
-    mostrarToast("Carrito vaciado y stock restaurado", "info");
-    actualizarVista();
-}
-
-async function aplicarCupon() {
-    btnAplicarCupon.disabled = true;
-    btnAplicarCupon.textContent = "Validando...";
-    mostrarFeedback("Validando cupón de descuento...", "info");
-
-    try {
-        const { codigo, porcentaje } = await validarCuponAsincrono(inputCupon.value);
-        descuentoActivo = porcentaje;
-        mostrarFeedback(`Cupón ${codigo} aplicado: tenés un ${porcentaje}% de descuento en tu carrito.`, "exito");
-        mostrarToast(`Cupón ${codigo} aplicado (${porcentaje}% OFF)`, "exito");
-    } catch (error) {
-        descuentoActivo = 0;
-        mostrarFeedback(error.message, "error");
-        mostrarToast(error.message, "error");
-    } finally {
-        btnAplicarCupon.disabled = false;
-        btnAplicarCupon.textContent = "Aplicar cupón";
-        renderizarCarrito(
-            contenedorCarrito,
-            resumenCarrito,
-            carritoCompras,
-            descuentoActivo,
-            agregarAlCarrito,
-            quitarDelCarrito
-        );
-    }
-}
-
-async function finalizarCompra() {
-    btnFinalizarCompra.disabled = true;
-    btnFinalizarCompra.textContent = "Procesando...";
-    mostrarFeedback("Procesando tu operación de compra...", "info");
-
-    try {
-        const { numeroOrden, unidades, totalFinal, descuento, detalleProductos } = await procesarCompraAsincrona(
-            carritoCompras,
-            descuentoActivo
-        );
-        const detalleAhorro = descuento > 0 ? ` (ahorraste ${formatearPrecio(descuento)})` : "";
-        const mensajeExito = `Orden ${numeroOrden}: ${unidades} instrumento(s) por ${formatearPrecio(totalFinal)}${detalleAhorro}.`;
-
-        registrarEnHistorial(
-            `Compra ${numeroOrden}: ${detalleProductos} | Total: ${formatearPrecio(totalFinal)}`
-        );
-
-        carritoCompras.splice(0, carritoCompras.length);
-        descuentoActivo = 0;
-        inputCupon.value = "";
-        guardarEstadoEnStorage(catalogoInstrumentos, carritoCompras, historialInstrumentos);
-
-        mostrarFeedback(`¡Compra confirmada! ${mensajeExito}`, "exito");
-        await mostrarAlertaModal("¡Compra confirmada!", mensajeExito, "success");
-    } catch (error) {
-        mostrarFeedback(`No se pudo procesar la operación: ${error.message}`, "error");
-        await mostrarAlertaModal("No se pudo finalizar", error.message, "error");
-    } finally {
-        btnFinalizarCompra.disabled = false;
-        btnFinalizarCompra.textContent = "Finalizar compra";
-        actualizarVista();
-    }
-}
-
-async function eliminarInstrumento(idInstrumento) {
-    const instrumento = catalogoInstrumentos.find((item) => item.id === idInstrumento);
-
-    if (!instrumento) {
-        return;
-    }
-
-    const { id, nombre } = instrumento;
-    const resultado = await confirmarAccionModal(
-        `¿Eliminar "${nombre}"?`,
-        "El instrumento se quitará del catálogo y del almacenamiento local.",
-        "Sí, eliminar"
-    );
-
-    if (!resultado.isConfirmed) {
-        return;
-    }
-
-    catalogoInstrumentos.splice(catalogoInstrumentos.indexOf(instrumento), 1);
-
-    const indiceCarrito = carritoCompras.findIndex((item) => item.id === idInstrumento);
-    indiceCarrito !== -1 && carritoCompras.splice(indiceCarrito, 1);
-
-    if (carritoCompras.length === 0) {
-        descuentoActivo = 0;
-        inputCupon.value = "";
-    }
-
-    registrarEnHistorial(`Eliminado: ${nombre} (ID #${id})`);
-    guardarEstadoEnStorage(catalogoInstrumentos, carritoCompras, historialInstrumentos);
-    mostrarFeedback(`Se eliminó "${nombre}" (ID #${id}) del catálogo y del almacenamiento local.`, "info");
-    mostrarToast(`Eliminado: ${nombre}`, "info");
-    actualizarVista();
-}
-
-async function restablecerTienda() {
-    const resultado = await confirmarAccionModal(
-        "¿Restablecer la tienda?",
-        "Se borrarán los cambios guardados y se volverá a cargar el catálogo original desde JSON.",
-        "Sí, restablecer"
-    );
-
-    if (!resultado.isConfirmed) {
-        return;
-    }
-
-    limpiarStorageTienda();
-
-    descuentoActivo = 0;
-    inputCupon.value = "";
-    inputBusqueda.value = "";
-    inputPrecioMaximo.value = "";
-
-    inicializarTienda();
-}
-
-function manejarFiltroTeclado() {
-    const filtrados = obtenerInstrumentosFiltrados();
-    const hayResultados = filtrados.some((instrumento) => instrumento.id > 0);
-
-    renderizarCatalogo(
-        contenedorInstrumentos,
-        filtrados,
-        modoEmpleadoActivo,
-        agregarAlCarrito,
-        eliminarInstrumento
-    );
-
-    if (inputBusqueda.value.trim() === "" && inputPrecioMaximo.value.trim() === "") {
-        mostrarFeedback(`Mostrando todos los instrumentos (${catalogoInstrumentos.length}).`, "info");
-    } else if (hayResultados) {
-        mostrarFeedback(`Filtro activo: se encontraron ${filtrados.length} instrumento(s).`, "info");
-    } else {
-        mostrarFeedback("Filtro activo: ningún instrumento coincide con la búsqueda.", "error");
-    }
-}
-
-function limpiarFiltros() {
-    inputBusqueda.value = "";
-    inputPrecioMaximo.value = "";
-    renderizarCatalogo(
-        contenedorInstrumentos,
-        catalogoInstrumentos,
-        modoEmpleadoActivo,
-        agregarAlCarrito,
-        eliminarInstrumento
-    );
-    mostrarFeedback(`Filtros limpiados. Mostrando ${catalogoInstrumentos.length} instrumento(s).`, "info");
-}
-
-// Registro de eventos globales e inicialización con Fetch API
 btnCerrarPromo.addEventListener("click", () => {
     bannerPromo.classList.add("oculto");
 });
-btnModoEmpleado.addEventListener("click", alternarModoEmpleado);
+
+btnModoEmpleado.addEventListener("click", () => {
+    modoEmpleadoActivo = !modoEmpleadoActivo;
+
+    if (!modoEmpleadoActivo) {
+        cancelarEdicion();
+    }
+
+    actualizarVista();
+    const mensaje = modoEmpleadoActivo
+        ? "Modo empleado activado: panel de gestión habilitado"
+        : "Modo empleado desactivado";
+    mostrarToast(mensaje, "info");
+});
+
+btnCancelarEdicion.addEventListener("click", () => {
+    cancelarEdicion();
+    mensajeFeedback.textContent = "Edición cancelada.";
+    mensajeFeedback.className = "feedback feedback-info";
+    mostrarToast("Edición cancelada", "info");
+});
+
 formularioInstrumento.addEventListener("submit", manejarEnvioFormulario);
 inputBusqueda.addEventListener("keyup", manejarFiltroTeclado);
 inputBusqueda.addEventListener("keydown", (event) => {
-    event.key === "Escape" && limpiarFiltros();
+    if (event.key === "Escape") {
+        limpiarFiltros();
+    }
 });
 inputPrecioMaximo.addEventListener("keyup", manejarFiltroTeclado);
 inputPrecioMaximo.addEventListener("change", manejarFiltroTeclado);
 btnLimpiarFiltros.addEventListener("click", limpiarFiltros);
-btnAplicarCupon.addEventListener("click", aplicarCupon);
-btnVaciarCarrito.addEventListener("click", vaciarCarrito);
-btnFinalizarCompra.addEventListener("click", finalizarCompra);
 btnRestablecer.addEventListener("click", restablecerTienda);
 
 inicializarTienda();

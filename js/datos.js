@@ -1,14 +1,29 @@
-// Configuración general, ruta JSON y claves de persistencia
-const urlCatalogoJson = "./data/instrumentos.json";
-const claveCatalogo = "bateroLocoCatalogoProyectoFinal";
-const claveCarrito = "bateroLocoCarritoProyectoFinal";
-const claveHistorial = "bateroLocoHistorialProyectoFinal";
+const claveCatalogo = "crazyDrummerCatalogo";
+const claveCarrito = "crazyDrummerCarrito";
+const claveHistorial = "crazyDrummerHistorial";
 const codigoCuponValido = "BATERO20";
 const porcentajeCupon = 20;
 const cotizacionDolarHoy = 1500;
 const limiteHistorial = 20;
+const fondoBackdropModal = "rgba(12, 11, 10, 0.78)";
 
-// Definición de la clase Instrumento
+const clasesModalExito = {
+    popup: "modal-grunge modal-grunge-exito",
+    title: "modal-grunge-titulo",
+    htmlContainer: "modal-grunge-texto",
+    actions: "modal-grunge-acciones",
+    confirmButton: "btn-exito modal-grunge-btn"
+};
+
+const clasesModalPeligro = {
+    popup: "modal-grunge modal-grunge-peligro",
+    title: "modal-grunge-titulo",
+    htmlContainer: "modal-grunge-texto",
+    actions: "modal-grunge-acciones",
+    confirmButton: "btn-peligro modal-grunge-btn",
+    cancelButton: "btn-secundario modal-grunge-btn"
+};
+
 class Instrumento {
     constructor(id, nombre, categoria, precio, stock, imagen) {
         this.id = id;
@@ -17,43 +32,9 @@ class Instrumento {
         this.precio = precio;
         this.stock = stock;
         this.imagen = imagen || obtenerImagenPorCategoria(categoria, nombre);
-        this.estadoStock = "Sin evaluar";
-    }
-
-    actualizarEstadoStock() {
-        this.estadoStock = evaluarEstadoStock(this.stock);
-    }
-
-    agregarStock(cantidadNueva) {
-        this.stock += cantidadNueva;
-        this.actualizarEstadoStock();
-    }
-
-    descontarStock(cantidad) {
-        if (this.stock < cantidad) {
-            return false;
-        }
-
-        this.stock -= cantidad;
-        this.actualizarEstadoStock();
-        return true;
-    }
-
-    obtenerResumen() {
-        const { id, nombre, categoria, precio, stock, estadoStock } = this;
-
-        return (
-            "ID: " + id +
-            " | Instrumento: " + nombre +
-            " | Categoría: " + categoria +
-            " | Precio: " + formatearPrecio(precio) +
-            " | Stock: " + stock +
-            " | Estado: " + estadoStock
-        );
     }
 }
 
-// Funciones auxiliares de datos y categorías
 function obtenerCategoria(opcionCategoria) {
     let categoria = "";
 
@@ -76,6 +57,30 @@ function obtenerCategoria(opcionCategoria) {
     }
 
     return categoria;
+}
+
+function obtenerOpcionCategoria(nombreCategoria) {
+    let opcion = "1";
+
+    switch (nombreCategoria) {
+        case "Batería":
+            opcion = "1";
+            break;
+        case "Bajo":
+            opcion = "2";
+            break;
+        case "Guitarra":
+            opcion = "3";
+            break;
+        case "Violín":
+            opcion = "4";
+            break;
+        default:
+            opcion = "1";
+            break;
+    }
+
+    return opcion;
 }
 
 function obtenerImagenPorCategoria(categoria, nombre = "") {
@@ -109,104 +114,71 @@ function obtenerImagenPorCategoria(categoria, nombre = "") {
     return rutaImagen;
 }
 
-const formatearPrecio = (monto) => "$" + Math.round(monto).toLocaleString("es-AR");
-
-const evaluarEstadoStock = (stock) =>
-    stock >= 5 ? "Disponible" : stock >= 1 ? "Últimas unidades" : "Sin stock";
-
-const obtenerClaseEstado = (estadoStock) =>
-    estadoStock === "Disponible"
-        ? "estado-disponible"
-        : estadoStock === "Últimas unidades"
-            ? "estado-pocas"
-            : "estado-agotado";
-
-const buscarInstrumentoObjeto = (listaObjetos, nombreBuscado) =>
-    listaObjetos.find((instrumento) => instrumento.nombre.toLowerCase() === nombreBuscado.toLowerCase()) || null;
-
-const instanciarCatalogo = (listaPlana) =>
-    listaPlana.map(({ id, nombre, categoria, precio, stock, imagen }) => {
-        const instrumento = new Instrumento(id, nombre, categoria, precio, stock, imagen);
-        instrumento.actualizarEstadoStock();
-        return instrumento;
-    });
-
-const obtenerProximoId = (listaObjetos) =>
-    listaObjetos.reduce((maximo, { id }) => (id > maximo ? id : maximo), 0) + 1;
-
-// Operaciones de persistencia en localStorage
-const leerStorageSeguro = (clave, valorPorDefecto) => {
-    try {
-        const contenido = localStorage.getItem(clave);
-        return contenido !== null ? JSON.parse(contenido) || valorPorDefecto : valorPorDefecto;
-    } catch (error) {
-        return valorPorDefecto;
-    }
-};
-
-function guardarEstadoEnStorage(listaCatalogo, listaCarrito, listaHistorial) {
-    localStorage.setItem(claveCatalogo, JSON.stringify(listaCatalogo));
-    localStorage.setItem(claveHistorial, JSON.stringify(listaHistorial));
-
-    listaCarrito.length > 0
-        ? localStorage.setItem(claveCarrito, JSON.stringify(listaCarrito))
-        : localStorage.removeItem(claveCarrito);
+function formatearPrecio(monto) {
+    return "$" + Math.round(monto).toLocaleString("es-AR");
 }
 
-function limpiarStorageTienda() {
-    localStorage.removeItem(claveCatalogo);
-    localStorage.removeItem(claveCarrito);
-    localStorage.removeItem(claveHistorial);
-}
+function mostrarToast(texto, tipo) {
+    let claseTipo = "toast-grunge-info";
 
-// Consumo de JSON local con Fetch API y promesas asíncronas
-async function obtenerCatalogoDesdeJson() {
-    const response = await fetch(urlCatalogoJson);
-
-    if (!response.ok) {
-        throw new Error(`No se pudo cargar la base de datos (HTTP ${response.status}).`);
+    if (tipo === "exito") {
+        claseTipo = "toast-grunge-exito";
+    } else if (tipo === "error") {
+        claseTipo = "toast-grunge-error";
     }
 
-    const datosJson = await response.json();
-    return instanciarCatalogo(datosJson);
+    Toastify({
+        text: texto,
+        duration: 3000,
+        close: true,
+        gravity: "top",
+        position: "right",
+        className: `toast-grunge ${claseTipo}`
+    }).showToast();
 }
 
-const validarCuponAsincrono = (codigoIngresado) =>
-    new Promise((resolve, reject) => {
+async function obtenerCatalogoDesdeJson(rutaJson) {
+    const respuesta = await fetch(rutaJson);
+
+    if (!respuesta.ok) {
+        throw new Error(`No se pudo cargar la base de datos (HTTP ${respuesta.status}).`);
+    }
+
+    const datosJson = await respuesta.json();
+    return datosJson;
+}
+
+function validarCuponAsincrono(codigoIngresado) {
+    return new Promise((resolve, reject) => {
         setTimeout(() => {
             const codigoLimpio = codigoIngresado.trim().toUpperCase();
 
             if (codigoLimpio === "") {
                 reject(new Error("Ingresá un código de cupón antes de validar."));
-                return;
-            }
-
-            if (codigoLimpio !== codigoCuponValido) {
+            } else if (codigoLimpio !== codigoCuponValido) {
                 reject(new Error(`El cupón "${codigoLimpio}" no es válido. Probá con ${codigoCuponValido}.`));
-                return;
+            } else {
+                resolve({ codigo: codigoLimpio, porcentaje: porcentajeCupon });
             }
-
-            resolve({ codigo: codigoLimpio, porcentaje: porcentajeCupon });
         }, 500);
     });
+}
 
-const procesarCompraAsincrona = (listaCarrito, porcentajeDescuento) =>
-    new Promise((resolve, reject) => {
+function procesarCompraAsincrona(listaCarrito, porcentajeDescuento) {
+    return new Promise((resolve, reject) => {
         setTimeout(() => {
             if (listaCarrito.length === 0) {
                 reject(new Error("El carrito está vacío. Agregá al menos un instrumento para comprar."));
-                return;
+            } else {
+                const subtotal = listaCarrito.reduce((acumulador, { precio, cantidad }) => acumulador + precio * cantidad, 0);
+                const unidades = listaCarrito.reduce((acumulador, { cantidad }) => acumulador + cantidad, 0);
+                const descuento = porcentajeDescuento > 0 ? subtotal * (porcentajeDescuento / 100) : 0;
+                const totalFinal = subtotal - descuento;
+                const numeroOrden = "CD-" + Math.floor(1000 + Math.random() * 9000);
+                const fecha = new Date().toLocaleString("es-AR");
+
+                resolve({ numeroOrden, fecha, unidades, subtotal, descuento, totalFinal });
             }
-
-            const subtotal = listaCarrito.reduce((acumulador, { precio, cantidad }) => acumulador + precio * cantidad, 0);
-            const unidades = listaCarrito.reduce((acumulador, { cantidad }) => acumulador + cantidad, 0);
-            const descuento = subtotal * (porcentajeDescuento / 100);
-            const totalFinal = subtotal - descuento;
-            const numeroOrden = "BL-" + Math.floor(1000 + Math.random() * 9000);
-            const detalleProductos = listaCarrito
-                .map(({ nombre, cantidad }) => `${cantidad}x ${nombre}`)
-                .join(", ");
-
-            resolve({ numeroOrden, unidades, totalFinal, descuento, detalleProductos });
-        }, 900);
+        }, 800);
     });
+}
