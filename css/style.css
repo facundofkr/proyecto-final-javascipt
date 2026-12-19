@@ -71,49 +71,120 @@ body {
     flex-wrap: wrap;
     justify-content: center;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
     margin-top: 4px;
 }
 
-.btn-nav-carrito,
+.btn-nav-carrito {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 18px;
+    border-radius: 6px;
+    text-decoration: none;
+    white-space: nowrap;
+    font-size: 1.02rem;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    color: #efe7d5;
+    text-shadow: 0 2px 3px rgba(16, 12, 8, 0.88);
+    background-color: #657242;
+    background-image:
+        radial-gradient(circle, #18120c 1.6px, #857058 2.4px, #352618 3.8px, transparent 4.4px),
+        radial-gradient(circle, #18120c 1.6px, #857058 2.4px, #352618 3.8px, transparent 4.4px),
+        radial-gradient(circle, #18120c 1.6px, #857058 2.4px, #352618 3.8px, transparent 4.4px),
+        radial-gradient(circle, #18120c 1.6px, #857058 2.4px, #352618 3.8px, transparent 4.4px),
+        radial-gradient(circle at 80% 14%, rgba(132, 64, 24, 0.48) 0%, transparent 28%),
+        radial-gradient(circle at 16% 88%, rgba(112, 54, 20, 0.42) 0%, transparent 28%),
+        radial-gradient(circle at 92% 86%, rgba(98, 46, 18, 0.5) 0%, transparent 25%),
+        radial-gradient(circle at 12% 16%, rgba(104, 52, 20, 0.36) 0%, transparent 22%),
+        repeating-linear-gradient(
+            -12deg,
+            rgba(24, 18, 12, 0.065) 0px,
+            rgba(24, 18, 12, 0.065) 1px,
+            transparent 1px,
+            transparent 5px
+        ),
+        linear-gradient(180deg, rgba(242, 234, 214, 0.14) 0%, rgba(24, 18, 12, 0.26) 100%);
+    background-position:
+        left 6px top 6px,
+        right 6px top 6px,
+        left 6px bottom 6px,
+        right 6px bottom 6px,
+        center,
+        center,
+        center,
+        center,
+        center,
+        center;
+    background-size:
+        9px 9px,
+        9px 9px,
+        9px 9px,
+        9px 9px,
+        100% 100%,
+        100% 100%,
+        100% 100%,
+        100% 100%,
+        100% 100%,
+        100% 100%;
+    background-repeat: no-repeat;
+    border: 2px solid #4c331e;
+    box-shadow:
+        0 10px 22px rgba(0, 0, 0, 0.68),
+        inset 0 0 18px rgba(42, 24, 10, 0.58),
+        inset 0 1px 0 rgba(242, 234, 214, 0.25);
+    transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.btn-nav-carrito::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border: 1.5px solid rgba(239, 231, 213, 0.62);
+    border-radius: 3px;
+    pointer-events: none;
+}
+
+.btn-nav-carrito:hover {
+    filter: brightness(1.06);
+    transform: translateY(-2px) rotate(-1deg);
+    box-shadow:
+        0 14px 26px rgba(0, 0, 0, 0.76),
+        inset 0 0 16px rgba(42, 24, 10, 0.52),
+        inset 0 1px 0 rgba(242, 234, 214, 0.35);
+}
+
+.btn-nav-activo {
+    background-color: #2b2723;
+    border-color: #6b4b2a;
+}
+
+.btn-nav-activo:hover {
+    filter: none;
+    transform: none;
+    box-shadow:
+        0 10px 22px rgba(0, 0, 0, 0.68),
+        inset 0 0 18px rgba(42, 24, 10, 0.58),
+        inset 0 1px 0 rgba(242, 234, 214, 0.25);
+}
+
 .btn-nav-volver {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 9px 15px;
+    padding: 11px 16px;
     border-radius: 4px;
     text-decoration: none;
     white-space: nowrap;
-    font-size: 0.9rem;
+    font-size: 0.92rem;
     font-weight: 700;
+    background-color: var(--carbon);
+    color: #f3ede2;
     border: 1px solid rgba(235, 227, 213, 0.35);
     box-shadow: 0 5px 14px rgba(0, 0, 0, 0.52);
     transition: background-color 0.2s ease, transform 0.12s ease;
-}
-
-.btn-nav-carrito {
-    background-color: var(--oliva);
-    color: #f8f5ec;
-}
-
-.btn-nav-carrito:hover {
-    background-color: var(--oliva-hover);
-    transform: translateY(-1px);
-}
-
-.btn-nav-activo {
-    background-color: rgba(34, 30, 26, 0.9);
-    border-color: var(--ocre);
-}
-
-.btn-nav-activo:hover {
-    background-color: rgba(34, 30, 26, 0.9);
-    transform: none;
-}
-
-.btn-nav-volver {
-    background-color: var(--carbon);
-    color: #f3ede2;
 }
 
 .btn-nav-volver:hover {
@@ -122,24 +193,34 @@ body {
 }
 
 .icono-carrito {
-    width: 20px;
-    height: 20px;
-    fill: currentColor;
+    width: 26px;
+    height: 26px;
+    fill: #efe7d5;
+    flex-shrink: 0;
+    filter: drop-shadow(0 2px 2px rgba(16, 12, 8, 0.8));
 }
 
 .contador-carrito {
-    min-width: 24px;
-    height: 24px;
-    padding: 0 6px;
-    border-radius: 12px;
-    background-color: var(--ladrillo);
-    color: #f8f5ec;
-    font-size: 0.82rem;
-    font-weight: 800;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background-color: #a63a2e;
+    background-image:
+        radial-gradient(circle at 30% 25%, rgba(255, 238, 215, 0.18) 0%, transparent 55%),
+        radial-gradient(circle at 75% 80%, rgba(48, 16, 10, 0.42) 0%, transparent 60%);
+    color: #f6efe0;
+    font-size: 1.02rem;
+    font-weight: 900;
+    text-shadow: 0 1px 2px rgba(24, 10, 8, 0.85);
     display: inline-flex;
     justify-content: center;
     align-items: center;
-    border: 1px solid rgba(255, 244, 230, 0.35);
+    border: 2px solid rgba(239, 231, 213, 0.82);
+    box-shadow:
+        0 0 0 2px rgba(84, 26, 18, 0.9),
+        0 3px 6px rgba(0, 0, 0, 0.45),
+        inset 0 0 6px rgba(38, 12, 8, 0.45);
 }
 
 .logo-tienda {
@@ -1172,9 +1253,26 @@ body .toastify.toast-grunge.toast-grunge-info {
 
     .acceso-carrito {
         position: fixed;
-        top: 228px;
-        left: calc(50% + 478px);
+        top: 226px;
+        left: calc(50% + 472px);
         z-index: 30;
+    }
+
+    .acceso-carrito .btn-nav-carrito {
+        padding: 11px 15px;
+        gap: 8px;
+        font-size: 0.95rem;
+    }
+
+    .acceso-carrito .icono-carrito {
+        width: 23px;
+        height: 23px;
+    }
+
+    .acceso-carrito .contador-carrito {
+        min-width: 30px;
+        height: 30px;
+        font-size: 0.94rem;
     }
 }
 
@@ -1190,8 +1288,8 @@ body .toastify.toast-grunge.toast-grunge-info {
 
     .acceso-carrito {
         position: fixed;
-        top: 228px;
-        left: calc(50% + 544px);
+        top: 226px;
+        left: calc(50% + 534px);
         z-index: 30;
     }
 }
