@@ -4,7 +4,10 @@ let historialInstrumentos = [];
 let proximoId = 1;
 let modoEmpleadoActivo = false;
 let idEnEdicion = null;
+let temporizadorAnimacionCarrito = null;
+let temporizadorReiniciarAnimacion = null;
 
+const btnVerCarrito = document.getElementById("btn-ver-carrito");
 const contadorCarrito = document.getElementById("contador-carrito");
 const bannerPromo = document.getElementById("banner-promo");
 const tituloPromo = document.getElementById("titulo-promo");
@@ -44,6 +47,21 @@ function guardarEstadoTienda() {
 function actualizarContadorCarrito() {
     const totalUnidades = carritoCompras.reduce((acumulador, { cantidad }) => acumulador + cantidad, 0);
     contadorCarrito.textContent = totalUnidades;
+    btnVerCarrito.classList.toggle("carrito-con-items", totalUnidades > 0);
+}
+
+function animarCarritoAgregado() {
+    clearTimeout(temporizadorReiniciarAnimacion);
+    clearTimeout(temporizadorAnimacionCarrito);
+    btnVerCarrito.classList.remove("carrito-destacado");
+
+    temporizadorReiniciarAnimacion = setTimeout(() => {
+        btnVerCarrito.classList.add("carrito-destacado");
+    }, 20);
+
+    temporizadorAnimacionCarrito = setTimeout(() => {
+        btnVerCarrito.classList.remove("carrito-destacado");
+    }, 850);
 }
 
 function registrarEnHistorial(textoRegistro) {
@@ -439,6 +457,7 @@ function agregarAlCarrito(idInstrumento) {
             mensajeFeedback.className = "feedback feedback-exito";
             mostrarToast(`+1 ${nombre} añadido al carrito`, "exito");
             actualizarVista();
+            animarCarritoAgregado();
         }
     }
 }
